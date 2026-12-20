@@ -1,0 +1,100 @@
+// Spend-free end-to-end: the real dsh CLI boots the isolated profile (with dsh-workbench
+// installed from the tarball), a scripted mock LLM server asks for workbench_context, the real
+// agent loop + ToolRuntime execute it against a real on-disk workspace through ctx.fs.
+// Usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out <evidence-dir>]
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { genTs } from '../bench/gen.mjs';
+
+const dshHome = process.argv[2];
+const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : join(dshHome, 'e2e-evidence');
+if (!dshHome || !existsSync(dshHome)) { console.error('usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out dir]'); process.exit(2); }
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, '..');
+// --dsh-root <dir>: a directory holding node_modules/@deepseek-ai/{dsh,dsh-llm-mock-server} of the host
+// version under test. Defaults to the machine's global npm root.
+const globalRoot = process.argv.includes('--dsh-root') ? process.argv[process.argv.indexOf('--dsh-root') + 1] : (process.env.DSH_GLOBAL_ROOT ?? 'C:/Users/ma.asghari/AppData/Roaming/npm/node_modules');
+const dshAnchor = join(globalRoot, '@deepseek-ai', 'dsh', 'package.json');
+const req = createRequire(dshAnchor);
+const { startMockLlmServer } = await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-llm-mock-server')).href);
+const dshBin = join(dirname(dshAnchor), 'lib', 'bin.js');
+
+const wsDir = join(dshHome, 'e2e-workspace');
+rmSync(wsDir, { recursive: true, force: true });
+const ws = genTs(101, 1);
+const target = ws.oracle[0];
+const writeTree = (tree, base) => { for (const [p, c] of Object.entries(tree)) { const abs = join(base, p); mkdirSync(dirname(abs), { recursive: true }); writeFileSync(abs, c); } };
+writeTree(ws.tree, wsDir);
+
+const events = [];
+const mock = await startMockLlmServer({ port: 0, sequence: ['tool_call_success', 'success'], repeatLast: true, successText: 'done', toolName: 'workbench_context', toolArguments: JSON.stringify({ anchor: target.anchor, symbol: target.symbol }), onEvent: (e) => events.push(e) });
+const overlay = join(dshHome, 'e2e-overlay.patch.yml');
+const yaml = [
+  '- id: agent-default-model',
+  '  config:',
+  '    provider: deepseek-official',
+  '    model: mock-model',
+  '- id: llm-deepseek',
+  '  config:',
+  "    baseURL: '" + mock.baseURL + "'",
+  '    apiKeyEnv: DEEPSEEK_API_KEY',
+  '    models:',
+  '      - id: mock-model',
+  '- id: session-title-llm',
+  '  disabled: true',
+  '- id: session-persistence-jsonl',
+  '  config:',
+  "    root: '" + join(dshHome, 'sessions').replaceAll('\\', '/') + "'",
+  '    compression: none',
+  '    packChunks: false',
+].join('\n');
+writeFileSync(overlay, yaml + '\n');
+mkdirSync(outDir, { recursive: true });
+
+// Async spawn: the mock server lives in THIS process and can only serve while the event loop runs.
+function runDsh(task) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [dshBin, '--profile', 'headless', '--patch', overlay, task], { cwd: wsDir, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', DEEPSEEK_API_KEY: 'mock-key' } });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    const killer = setTimeout(() => child.kill(), 170_000);
+    child.on('exit', (status, signal) => { clearTimeout(killer); resolve({ status: signal ? null : status, stdout, stderr, cmd: 'dsh --profile headless --patch e2e-overlay.patch.yml "' + task + '"' }); });
+  });
+}
+const task = 'Call workbench_context with anchor "' + target.anchor + '" and symbol "' + target.symbol + '", then answer with the word done.';
+const t0 = Date.now();
+const run = await runDsh(task);
+const wallMs = Date.now() - t0;
+// Session log: DSH_HOME/sessions/**/session.jsonl (newest).
+const sessionsRoot = join(dshHome, 'sessions');
+let sessionFile = null, newest = 0;
+const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name === 'session.jsonl' && !p.includes('tool-call-bad')) { const m = statMtime(p); if (m > newest) { newest = m; sessionFile = p; } } } };
+function statMtime(p) { return statSync(p).mtimeMs; }
+if (existsSync(sessionsRoot)) walk(sessionsRoot);
+const lines = sessionFile ? readFileSync(sessionFile, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
+const toolCalls = lines.filter((l) => l.type === 'tool/call' && l.data?.name === 'workbench_context').map((l) => ({ callId: l.data.callId, arguments: l.data.arguments }));
+const toolResults = lines.filter((l) => l.type === 'tool/result' && toolCalls.some((c) => c.callId === l.data?.message?.source?.callId)).map((l) => { const parts = (l.data.message.content ?? []).flatMap((c) => c.content ?? [c]); return { callId: l.data.message.source.callId, isError: parts.some((p) => p.isError === true), text: parts.map((c) => c.text ?? '').join('') }; });
+const resultText = toolResults[0]?.text ?? '';
+const checks = {
+  cliExitZero: run.status === 0,
+  finalTextIsDone: run.stdout.trim().split(/\r?\n/).pop() === 'done',
+  mockServedTwoRequests: (mock.requests?.length ?? 0) >= 2,
+  toolCalledOnce: toolCalls.length === 1,
+  toolArgumentsMatch: JSON.stringify(toolCalls[0]?.arguments ?? {}).includes(target.symbol) && JSON.stringify(toolCalls[0]?.arguments ?? {}).includes(target.anchor),
+  toolResultNotError: toolResults[0]?.isError === false,
+  definitionCorrect: resultText.includes('Definition: ' + target.owner + ':' + target.ownerLine),
+  callersListed: target.callers.every((c) => resultText.includes(c)),
+  planPresent: resultText.includes('Plan:') && resultText.includes('[planned]') && resultText.includes('verify is a plan until an authorized runner executes the checks'),
+  noSecretLeak: !resultText.includes('not-a-real-secret') && !resultText.includes('PRIVATE KEY'),
+  sessionLogFound: !!sessionFile,
+};
+const pass = Object.values(checks).every(Boolean);
+const evidence = { generatedAt: new Date().toISOString(), dshHome, workspace: wsDir, target: { symbol: target.symbol, anchor: target.anchor, owner: target.owner, ownerLine: target.ownerLine, callers: target.callers }, mockRequests: mock.requests?.length ?? null, mockEvents: events.map((e) => ({ attempt: e.attempt, kind: e.kind ?? e.type, behavior: e.behavior })), cli: { cmd: run.cmd, exit: run.status, wallMs, stdoutTail: run.stdout.slice(-300), stderrTail: run.stderr.slice(-600) }, sessionFile, toolCalls, toolResultHead: resultText.slice(0, 1800), checks, pass };
+writeFileSync(join(outDir, 'e2e-mock.json'), JSON.stringify(evidence, null, 2));
+console.log(JSON.stringify({ pass, checks, wallMs, exit: run.status, sessionFile, events: evidence.mockEvents }));
+if (!pass) { console.log('--- stdout tail ---' + run.stdout.slice(-800) + '\n--- stderr tail ---' + run.stderr.slice(-1500) + '\n--- result head ---' + resultText.slice(0, 1200)); process.exitCode = 1; }
+await mock.close?.();
