@@ -60,6 +60,8 @@ test('go: funcs, methods, types, block and single imports with aliases', () => {
   assert.deepEqual(defs.map((d) => [d.name, d.kind, d.exported]), [['Total', 'method', true], ['Total2', 'go-func', true], ['Order', 'go-type', true], ['Max', 'go-var', true]]);
   assert.deepEqual(defs[0].endLine, 13, 'method body ends at the closing brace');
   assert.deepEqual(imports.map((i) => [i.specifier, i.namespace]), [['shop/rules', null], ['shop/x', 'rules2'], ['shop/single', null]], 'blank imports are dropped');
+  const single = analyzeGo('package p\n\nimport rules4 "wb.example.com/svc03"\nimport "wb.example.com/svc01"\n').imports;
+  assert.deepEqual(single.map((i) => [i.specifier, i.namespace]), [['wb.example.com/svc03', 'rules4'], ['wb.example.com/svc01', null]], 'single-line aliased and plain imports');
 });
 
 test('references: whole-word only, comment-only lines flagged, no cross-name matches', () => {

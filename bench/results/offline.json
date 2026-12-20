@@ -1,0 +1,1615 @@
+{
+  "startedAt": "2026-12-20T10:06:00.751Z",
+  "finishedAt": "2026-12-20T10:06:00.990Z",
+  "node": "v24.23.0",
+  "platform": "win32",
+  "gates": {
+    "gold": {
+      "pass": 30,
+      "total": 30
+    },
+    "broken": {
+      "pass": 30,
+      "total": 30
+    },
+    "unseen": {
+      "pass": 12,
+      "total": 12
+    },
+    "caps": {
+      "pass": 150,
+      "total": 150
+    }
+  },
+  "allPass": true,
+  "gold": [
+    {
+      "id": "ts-01",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 748,
+      "ms": 2.25,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-02",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 855,
+      "ms": 0.59,
+      "edges": 8,
+      "itemsRanked": 6,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-03",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 625,
+      "ms": 0.2,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-04",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 855,
+      "ms": 0.15,
+      "edges": 8,
+      "itemsRanked": 6,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-05",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 770,
+      "ms": 0.2,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-06",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 565,
+      "ms": 0.19,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-07",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 955,
+      "ms": 0.21,
+      "edges": 8,
+      "itemsRanked": 6,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-08",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 710,
+      "ms": 0.2,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-09",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 832,
+      "ms": 0.24,
+      "edges": 6,
+      "itemsRanked": 5,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "ts-10",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 628,
+      "ms": 0.14,
+      "edges": 6,
+      "itemsRanked": 5,
+      "indexMs": 75.8,
+      "indexFiles": 70
+    },
+    {
+      "id": "py-01",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 701,
+      "ms": 0.31,
+      "edges": 5,
+      "itemsRanked": 6,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-02",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 3,
+      "bytes": 366,
+      "ms": 0.32,
+      "edges": 2,
+      "itemsRanked": 3,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-03",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 657,
+      "ms": 0.34,
+      "edges": 5,
+      "itemsRanked": 6,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-04",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 604,
+      "ms": 0.39,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-05",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 657,
+      "ms": 0.19,
+      "edges": 5,
+      "itemsRanked": 6,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-06",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 701,
+      "ms": 0.14,
+      "edges": 5,
+      "itemsRanked": 6,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-07",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 604,
+      "ms": 0.11,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-08",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 657,
+      "ms": 0.13,
+      "edges": 5,
+      "itemsRanked": 6,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-09",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 604,
+      "ms": 0.09,
+      "edges": 4,
+      "itemsRanked": 5,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "py-10",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 443,
+      "ms": 0.14,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 2.1,
+      "indexFiles": 49
+    },
+    {
+      "id": "go-01",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 629,
+      "ms": 0.37,
+      "edges": 4,
+      "itemsRanked": 6,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-02",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 8,
+      "bytes": 858,
+      "ms": 0.36,
+      "edges": 6,
+      "itemsRanked": 8,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-03",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 567,
+      "ms": 0.32,
+      "edges": 3,
+      "itemsRanked": 5,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-04",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 8,
+      "bytes": 858,
+      "ms": 0.31,
+      "edges": 6,
+      "itemsRanked": 8,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-05",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 8,
+      "bytes": 858,
+      "ms": 0.16,
+      "edges": 6,
+      "itemsRanked": 8,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-06",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 8,
+      "bytes": 858,
+      "ms": 0.08,
+      "edges": 6,
+      "itemsRanked": 8,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-07",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 434,
+      "ms": 0.11,
+      "edges": 2,
+      "itemsRanked": 4,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-08",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 567,
+      "ms": 0.07,
+      "edges": 3,
+      "itemsRanked": 5,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-09",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 629,
+      "ms": 0.04,
+      "edges": 4,
+      "itemsRanked": 6,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    },
+    {
+      "id": "go-10",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 6,
+      "bytes": 629,
+      "ms": 0.04,
+      "edges": 4,
+      "itemsRanked": 6,
+      "indexMs": 3.5,
+      "indexFiles": 35
+    }
+  ],
+  "unseen": [
+    {
+      "id": "ts-01",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 7,
+      "bytes": 1016,
+      "ms": 0.07,
+      "edges": 6,
+      "itemsRanked": 7,
+      "indexMs": 4.4,
+      "indexFiles": 58
+    },
+    {
+      "id": "ts-02",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 481,
+      "ms": 0.13,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 4.4,
+      "indexFiles": 58
+    },
+    {
+      "id": "ts-03",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 7,
+      "bytes": 1016,
+      "ms": 1.05,
+      "edges": 6,
+      "itemsRanked": 7,
+      "indexMs": 4.4,
+      "indexFiles": 58
+    },
+    {
+      "id": "ts-04",
+      "lang": "ts",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 481,
+      "ms": 0.06,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 4.4,
+      "indexFiles": 58
+    },
+    {
+      "id": "py-01",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 441,
+      "ms": 0.04,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 1.2,
+      "indexFiles": 41
+    },
+    {
+      "id": "py-02",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 4,
+      "bytes": 463,
+      "ms": 0.15,
+      "edges": 3,
+      "itemsRanked": 4,
+      "indexMs": 1.2,
+      "indexFiles": 41
+    },
+    {
+      "id": "py-03",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 3,
+      "bytes": 344,
+      "ms": 0.02,
+      "edges": 2,
+      "itemsRanked": 3,
+      "indexMs": 1.2,
+      "indexFiles": 41
+    },
+    {
+      "id": "py-04",
+      "lang": "python",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 3,
+      "bytes": 366,
+      "ms": 0.02,
+      "edges": 2,
+      "itemsRanked": 3,
+      "indexMs": 1.2,
+      "indexFiles": 41
+    },
+    {
+      "id": "go-01",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 2,
+      "bytes": 222,
+      "ms": 0.34,
+      "edges": 0,
+      "itemsRanked": 2,
+      "indexMs": 1.5,
+      "indexFiles": 24
+    },
+    {
+      "id": "go-02",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 531,
+      "ms": 0.26,
+      "edges": 3,
+      "itemsRanked": 5,
+      "indexMs": 1.5,
+      "indexFiles": 24
+    },
+    {
+      "id": "go-03",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 3,
+      "bytes": 337,
+      "ms": 0.19,
+      "edges": 1,
+      "itemsRanked": 3,
+      "indexMs": 1.5,
+      "indexFiles": 24
+    },
+    {
+      "id": "go-04",
+      "lang": "go",
+      "pass": true,
+      "defOk": true,
+      "recall": 1,
+      "nonDistractorShare": 1,
+      "forbidden": 0,
+      "leaked": 0,
+      "files": 5,
+      "bytes": 531,
+      "ms": 0.13,
+      "edges": 3,
+      "itemsRanked": 5,
+      "indexMs": 1.5,
+      "indexFiles": 24
+    }
+  ],
+  "broken": [
+    {
+      "name": "anchor escapes with ../",
+      "pass": true,
+      "observed": "INVALID_ARGS"
+    },
+    {
+      "name": "absolute posix anchor",
+      "pass": true,
+      "observed": "INVALID_ARGS"
+    },
+    {
+      "name": "absolute windows anchor",
+      "pass": true,
+      "observed": "INVALID_ARGS"
+    },
+    {
+      "name": "no anchor and no symbol",
+      "pass": true,
+      "observed": "INVALID_ARGS"
+    },
+    {
+      "name": "negative maxFiles",
+      "pass": true,
+      "observed": "INVALID_LIMITS"
+    },
+    {
+      "name": "negative maxBytes",
+      "pass": true,
+      "observed": "INVALID_LIMITS"
+    },
+    {
+      "name": "fractional maxFiles",
+      "pass": true,
+      "observed": "INVALID_LIMITS"
+    },
+    {
+      "name": "string maxFiles",
+      "pass": true,
+      "observed": "INVALID_LIMITS"
+    },
+    {
+      "name": "NaN maxBytes",
+      "pass": true,
+      "observed": "INVALID_LIMITS"
+    },
+    {
+      "name": "anchor is the .env secret",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor is a private key",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor inside node_modules",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor inside dist",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor inside vendor",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor larger than the file cap",
+      "pass": true,
+      "observed": "ANCHOR_UNREAD"
+    },
+    {
+      "name": "anchor is a binary file",
+      "pass": true,
+      "observed": "ANCHOR_UNREAD"
+    },
+    {
+      "name": "symbol is a regex metachar sequence",
+      "pass": true,
+      "observed": "SYMBOL_NOT_FOUND"
+    },
+    {
+      "name": "symbol contains whitespace",
+      "pass": true,
+      "observed": "SYMBOL_NOT_FOUND"
+    },
+    {
+      "name": "anchor is a directory",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor is a manifest, not source",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "anchor traverses out through the middle",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "windows-style traversal",
+      "pass": true,
+      "observed": "INVALID_ARGS"
+    },
+    {
+      "name": "anchor is a source directory",
+      "pass": true,
+      "observed": "ANCHOR_NOT_FOUND"
+    },
+    {
+      "name": "intent outside the enum (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "non-numeric maxFiles (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "numeric anchor (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "string includeMentions (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "fractional line (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "object symbol (host validator)",
+      "pass": true,
+      "observed": "validator:accepted"
+    },
+    {
+      "name": "symbol exists only in an excluded directory: nothing disclosed",
+      "pass": true,
+      "observed": "ok:true"
+    }
+  ],
+  "capFailures": [],
+  "capsTotal": 150,
+  "legacyVsNew": {
+    "rows": [
+      {
+        "id": "ts-01",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 118,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 971,
+          "files": 6
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 748,
+          "files": 5
+        }
+      },
+      {
+        "id": "ts-02",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 1,
+          "bytes": 224,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1054,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 855,
+          "files": 6
+        }
+      },
+      {
+        "id": "ts-03",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0.5,
+          "forbidden": 0,
+          "bytes": 183,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 850,
+          "files": 5
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 625,
+          "files": 4
+        }
+      },
+      {
+        "id": "ts-04",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 1,
+          "bytes": 224,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1054,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 855,
+          "files": 6
+        }
+      },
+      {
+        "id": "ts-05",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0.4,
+          "forbidden": 0,
+          "bytes": 205,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 993,
+          "files": 6
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 770,
+          "files": 5
+        }
+      },
+      {
+        "id": "ts-06",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 0,
+          "files": 0
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 768,
+          "files": 5
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 565,
+          "files": 4
+        }
+      },
+      {
+        "id": "ts-07",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 1,
+          "bytes": 224,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1176,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 955,
+          "files": 6
+        }
+      },
+      {
+        "id": "ts-08",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 0,
+          "files": 0
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 911,
+          "files": 6
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 710,
+          "files": 5
+        }
+      },
+      {
+        "id": "ts-09",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0.333,
+          "forbidden": 0,
+          "bytes": 205,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 1171,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 832,
+          "files": 5
+        }
+      },
+      {
+        "id": "ts-10",
+        "lang": "ts",
+        "legacyScan8": {
+          "recall": 0.5,
+          "forbidden": 0,
+          "bytes": 266,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 829,
+          "files": 6
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 628,
+          "files": 5
+        }
+      },
+      {
+        "id": "py-01",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.5,
+          "forbidden": 1,
+          "bytes": 333,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 774,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 701,
+          "files": 6
+        }
+      },
+      {
+        "id": "py-02",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.333,
+          "forbidden": 0,
+          "bytes": 118,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 442,
+          "files": 4
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 366,
+          "files": 3
+        }
+      },
+      {
+        "id": "py-03",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 1,
+          "bytes": 180,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 790,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 657,
+          "files": 6
+        }
+      },
+      {
+        "id": "py-04",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 118,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 738,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 604,
+          "files": 5
+        }
+      },
+      {
+        "id": "py-05",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 1,
+          "bytes": 180,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 790,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 657,
+          "files": 6
+        }
+      },
+      {
+        "id": "py-06",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 1,
+          "bytes": 333,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 774,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 701,
+          "files": 6
+        }
+      },
+      {
+        "id": "py-07",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 118,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 738,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 604,
+          "files": 5
+        }
+      },
+      {
+        "id": "py-08",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 1,
+          "bytes": 180,
+          "files": 2
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 790,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 657,
+          "files": 6
+        }
+      },
+      {
+        "id": "py-09",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.333,
+          "forbidden": 0,
+          "bytes": 118,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 2,
+          "bytes": 738,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 604,
+          "files": 5
+        }
+      },
+      {
+        "id": "py-10",
+        "lang": "python",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 0,
+          "bytes": 97,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 518,
+          "files": 5
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 443,
+          "files": 4
+        }
+      },
+      {
+        "id": "go-01",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 0,
+          "bytes": 140,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1037,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 629,
+          "files": 6
+        }
+      },
+      {
+        "id": "go-02",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0.333,
+          "forbidden": 0,
+          "bytes": 428,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1258,
+          "files": 9
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 858,
+          "files": 8
+        }
+      },
+      {
+        "id": "go-03",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 148,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 912,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 567,
+          "files": 5
+        }
+      },
+      {
+        "id": "go-04",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 0,
+          "bytes": 428,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1258,
+          "files": 9
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 858,
+          "files": 8
+        }
+      },
+      {
+        "id": "go-05",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 428,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1258,
+          "files": 9
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 858,
+          "files": 8
+        }
+      },
+      {
+        "id": "go-06",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 0,
+          "bytes": 428,
+          "files": 3
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1258,
+          "files": 9
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 858,
+          "files": 8
+        }
+      },
+      {
+        "id": "go-07",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 0,
+          "files": 0
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 682,
+          "files": 5
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 434,
+          "files": 4
+        }
+      },
+      {
+        "id": "go-08",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0.25,
+          "forbidden": 0,
+          "bytes": 148,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 912,
+          "files": 7
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 567,
+          "files": 5
+        }
+      },
+      {
+        "id": "go-09",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 140,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1037,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 629,
+          "files": 6
+        }
+      },
+      {
+        "id": "go-10",
+        "lang": "go",
+        "legacyScan8": {
+          "recall": 0,
+          "forbidden": 0,
+          "bytes": 140,
+          "files": 1
+        },
+        "legacyScanAll": {
+          "recall": 1,
+          "forbidden": 1,
+          "bytes": 1037,
+          "files": 8
+        },
+        "newDefault": {
+          "recall": 1,
+          "forbidden": 0,
+          "bytes": 629,
+          "files": 6
+        }
+      }
+    ],
+    "summary": {
+      "legacyScan8": {
+        "recall": 0.1661,
+        "forbidden": 0.2667,
+        "bytes": 195.0667,
+        "files": 1.5333
+      },
+      "legacyScanAll": {
+        "recall": 1,
+        "forbidden": 1.2333,
+        "bytes": 917.2667,
+        "files": 6.9667
+      },
+      "newDefault": {
+        "recall": 1,
+        "forbidden": 0,
+        "bytes": 680.8,
+        "files": 5.5667
+      }
+    },
+    "latencyMs": {
+      "newP50": 0.021,
+      "newP95": 0.057,
+      "legacyScanAllP50": 0.006,
+      "legacyScanAllP95": 0.016
+    }
+  },
+  "largeWorkspace": {
+    "files": 1890,
+    "dirs": 305,
+    "bytesRead": 164005,
+    "indexMs": 57.3,
+    "selectMs": 6.74,
+    "edgesConsidered": 1503,
+    "itemsRanked": 1504,
+    "evidenceFiles": 8,
+    "bytes": 999,
+    "partial": true,
+    "heapDeltaMB": 10.1,
+    "definitionOk": true
+  },
+  "indexSizes": [
+    {
+      "files": 70,
+      "indexMs": 75.8
+    },
+    {
+      "files": 49,
+      "indexMs": 2.1
+    },
+    {
+      "files": 35,
+      "indexMs": 3.5
+    }
+  ]
+}
