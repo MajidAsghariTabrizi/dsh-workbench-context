@@ -9,9 +9,12 @@ from `@deepseek-ai/dsh-base`).
 ```sh
 npm pack --pack-destination dist          # -> dist/dsh-workbench-context-0.1.0.tgz
 ```
-Observed on the development machine: packing is deterministic — two consecutive packs of the same commit
-produced the same SHA-256. Record the hash of the tarball you built (`Get-FileHash dist/dsh-workbench-context-0.1.0.tgz`);
-the pull request records the hash of the exact tarball that passed the lifecycle and end-to-end tests.
+Observed on the development machine: packing is deterministic — two consecutive packs of the same commit produced the
+same SHA-256. Record the hash of the tarball you built (`Get-FileHash dist/dsh-workbench-context-0.1.0.tgz`). The exact
+tarball that passed the lifecycle and end-to-end tests is recorded with its hash in the maintainer evidence report.
+
+The package ships `lib/`, `docs/` and the top-level documents only. `scripts/` and `examples/` stay in the repository, so
+run the commands below from a clone.
 
 ## 1. Install into the profile
 
@@ -64,6 +67,10 @@ tokens, run the scripted end-to-end test (real CLI, mock model):
 node scripts/e2e-mock.mjs <DSH_HOME> --out evidence
 ```
 Expected: `"pass":true` with 11 checks, including the real tool result (definition path and line, callers, plan).
+
+The script finds the host version under test through `npm root -g`. If `dsh` is installed somewhere else, pass
+`--dsh-root <the node_modules directory that holds @deepseek-ai/dsh>` or set `DSH_GLOBAL_ROOT`; if it cannot find the
+host it stops with exit code 2 and names the three ways to point it at one.
 
 ## 5. Remove
 

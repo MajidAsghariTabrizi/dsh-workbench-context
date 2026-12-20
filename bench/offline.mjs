@@ -2,7 +2,9 @@
 // Gates: gold 30 planted targets answered exactly; broken 30 hostile inputs rejected without
 // leaking excluded content; unseen 12 holdout targets (seed never used while developing) pass
 // the same scoring; every 0 / 1 / normal file and byte cap is respected.
-// Usage: node bench/offline.mjs [--out bench/results]
+// Usage: node bench/offline.mjs [--write [--out bench/results]]
+// Read-only by default: a run prints its report and leaves the tree untouched. Pass --write to
+// refresh bench/results/offline.{json,md} (the frozen record committed to this repository).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { buildIndex } from '../lib/indexer.mjs';
@@ -157,9 +159,11 @@ const gates = {
 };
 const allPass = Object.values(gates).every((g) => g.pass === g.total);
 const report = { startedAt, finishedAt: new Date().toISOString(), node: process.version, platform: process.platform, gates, allPass, gold: gold.perCase, unseen: unseen.perCase, broken, capFailures: caps.filter((c) => !c.ok), capsTotal: caps.length, legacyVsNew: lv, largeWorkspace: large, indexSizes: gold.indexes.map((x) => ({ files: x.files, indexMs: +x.indexMs.toFixed(1) })) };
-mkdirSync(outDir, { recursive: true });
-writeFileSync(outDir + '/offline.json', JSON.stringify(report, null, 2));
+const writeResults = process.argv.includes('--write');
+if (writeResults) { mkdirSync(outDir, { recursive: true }); }
+if (writeResults) writeFileSync(outDir + '/offline.json', JSON.stringify(report, null, 2));
 const md = ['# Offline benchmark — ' + startedAt, '', 'Gates: ' + Object.entries(gates).map(([k, v]) => k + ' ' + v.pass + '/' + v.total).join(' · ') + ' → **' + (allPass ? 'PASS' : 'FAIL') + '**', '', '| Selector | recall (mean) | forbidden disclosed (mean) | files | bytes |', '|---|---|---|---|---|', ...Object.entries(lv.summary).map(([k, v]) => '| ' + k + ' | ' + v.recall + ' | ' + v.forbidden + ' | ' + v.files + ' | ' + v.bytes + ' |'), '', 'Latency (ms): new p50/p95 = ' + lv.latencyMs.newP50 + '/' + lv.latencyMs.newP95 + '; legacy scan-all p50/p95 = ' + lv.latencyMs.legacyScanAllP50 + '/' + lv.latencyMs.legacyScanAllP95, '', 'Large workspace: ' + JSON.stringify(large), ''].join('\n');
-writeFileSync(outDir + '/offline.md', md + '\n');
+if (writeResults) writeFileSync(outDir + '/offline.md', md + '\n');
 console.log(md);
+console.log(writeResults ? '\nresults written to ' + outDir + '/offline.{json,md}' : '\n(results not written: this run leaves the tree untouched. Pass --write to refresh ' + outDir + '/offline.{json,md})');
 if (!allPass) { console.log('FAILURES:', JSON.stringify({ gold: gold.perCase.filter((c) => !c.pass), broken: broken.filter((b) => !b.pass), unseen: unseen.perCase.filter((c) => !c.pass), caps: report.capFailures }, null, 1).slice(0, 6000)); process.exitCode = 1; }

@@ -2,7 +2,7 @@
 // installed from the tarball), a scripted mock LLM server asks for workbench_context, the real
 // agent loop + ToolRuntime execute it against a real on-disk workspace through ctx.fs.
 // Usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out <evidence-dir>]
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, statSync } from 'node:fs';
 import { zstdDecompressSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
@@ -11,14 +11,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { genTs } from '../bench/gen.mjs';
 
 const dshHome = process.argv[2];
+// Validate the arguments before any path is built from them: a missing DSH_HOME must print usage, not crash.
+if (!dshHome || !existsSync(dshHome)) { console.error('usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out dir] [--dsh-root <node_modules dir>]'); process.exit(2); }
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : join(dshHome, 'e2e-evidence');
-if (!dshHome || !existsSync(dshHome)) { console.error('usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out dir]'); process.exit(2); }
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..');
-// --dsh-root <dir>: a directory holding node_modules/@deepseek-ai/{dsh,dsh-llm-mock-server} of the host
-// version under test. Defaults to the machine's global npm root.
-const globalRoot = process.argv.includes('--dsh-root') ? process.argv[process.argv.indexOf('--dsh-root') + 1] : (process.env.DSH_GLOBAL_ROOT ?? 'C:/Users/ma.asghari/AppData/Roaming/npm/node_modules');
+// --dsh-root <dir>: the node_modules directory holding @deepseek-ai/{dsh,dsh-llm-mock-server} of the
+// host version under test. Resolution order: --dsh-root, $DSH_GLOBAL_ROOT, `npm root -g`.
+const globalRoot = process.argv.includes('--dsh-root') ? process.argv[process.argv.indexOf('--dsh-root') + 1]
+  : process.env.DSH_GLOBAL_ROOT ? process.env.DSH_GLOBAL_ROOT
+  : (() => { try { return execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } })();
 const dshAnchor = join(globalRoot, '@deepseek-ai', 'dsh', 'package.json');
+if (!globalRoot || !existsSync(dshAnchor)) {
+  console.error('cannot locate an installed @deepseek-ai/dsh package. Pass --dsh-root <dir> (the node_modules directory that holds @deepseek-ai/dsh), or set DSH_GLOBAL_ROOT, or install the host globally first: npm i -g @deepseek-ai/dsh');
+  process.exit(2);
+}
 const req = createRequire(dshAnchor);
 const { startMockLlmServer } = await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-llm-mock-server')).href);
 const dshBin = join(dirname(dshAnchor), 'lib', 'bin.js');

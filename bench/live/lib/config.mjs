@@ -1,6 +1,7 @@
 // Fixed machine paths, protocol constants and CLI parsing for the live paired benchmark.
 // Everything the runner writes lives under bench/live/ (ledger/ and results/ are gitignored).
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,13 +11,24 @@ export const REPO = resolve(LIVE_DIR, '..', '..');
 export const LEDGER_DIR = join(LIVE_DIR, 'ledger');
 export const RESULTS_DIR = join(LIVE_DIR, 'results');
 
-// The REAL home: owner's model route and credentials are used in place, never copied.
-export const DSH_HOME = process.env.LIVE_DSH_HOME || 'C:\\Users\\ma.asghari\\.dsh';
-export const DSH_BIN = process.env.LIVE_DSH_BIN || 'C:\\Users\\ma.asghari\\AppData\\Roaming\\npm\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js';
-export const SUITE_ROOT = process.env.LIVE_SUITE_ROOT || 'D:\\PycharmProjects\\pythonProject\\Benchmark\\harness-evolve\\bench30';
-export const SUITE_RUNNER = join(SUITE_ROOT, 'runner.py');
-export const SUITE_MANIFEST = join(SUITE_ROOT, 'manifest.json');
-export const SUITE_CWD = resolve(SUITE_ROOT, '..', '..'); // README: run from the Benchmark root
+// Three inputs come from the operator's environment. Nothing here is machine-specific and the
+// live trial is never part of the published package:
+//   LIVE_DSH_HOME   the DSH home whose default model route and credentials are used IN PLACE (never copied)
+//   LIVE_DSH_BIN    the dsh CLI entry (lib/bin.js of the installed @deepseek-ai/dsh package)
+//   LIVE_SUITE_ROOT a private task suite holding runner.py, manifest.json and validation.json
+// Every command that needs one of them calls requireLive(), which fails early with the exact
+// variable to set instead of a path that only exists on one machine.
+export const DSH_HOME = process.env.LIVE_DSH_HOME || join(homedir(), '.dsh');
+export const DSH_BIN = process.env.LIVE_DSH_BIN || '';
+export const SUITE_ROOT = process.env.LIVE_SUITE_ROOT || '';
+export const SUITE_RUNNER = SUITE_ROOT ? join(SUITE_ROOT, 'runner.py') : '';
+export const SUITE_MANIFEST = SUITE_ROOT ? join(SUITE_ROOT, 'manifest.json') : '';
+export const SUITE_CWD = SUITE_ROOT ? resolve(SUITE_ROOT, '..', '..') : '';
+export const REQUIRED_LIVE_ENV = Object.freeze({ LIVE_DSH_BIN: DSH_BIN, LIVE_SUITE_ROOT: SUITE_ROOT });
+export function requireLive(keys = Object.keys(REQUIRED_LIVE_ENV)) {
+  const missing = keys.filter((k) => !REQUIRED_LIVE_ENV[k]);
+  if (missing.length) throw Object.assign(new Error('live trial is not configured: set ' + missing.join(', ') + ' (the live trial needs a private task suite and a dsh CLI; the demo, tests and offline benchmark need neither)'), { code: 'LIVE_CONFIG' });
+}
 // The plugin under test: name and tarball come from the repo's own package.json (renamed by the
 // owner to dsh-workbench-context); the bundle row id in --dump-config equals the package name.
 export const PKG = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8'));

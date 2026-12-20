@@ -1,9 +1,11 @@
-// A MODEL of the legacy Workbench index/lsp/dependencies budget order, written from the
-// source (Benchmark/harness-evolve/next/plugin/repo-index.mjs and lsp-client.mjs):
-//   repo-index.mjs:31  the BFS listing stops at maxFiles BEFORE the path sort at :36
-//   repo-index.mjs:42,45,47  readInputs slices the first maxFiles and walks bytes in path order
-//   lsp-client.mjs:76  the symbol query is a post-hoc substring filter over what was read
-// It is not the legacy code itself; it reproduces the ordering that matters for this benchmark.
+// A MODEL of the earlier Workbench v5 index/lsp/dependencies budget order, written from that
+// private source (not vendored here; the relevant lines are quoted below so the claim can be
+// checked without it):
+//   repository index, listing: the breadth-first walk stops at maxFiles BEFORE the path sort
+//   repository index, readInputs: slices the first maxFiles and walks bytes in path order
+//   lsp client, symbol query: a post-hoc substring filter over what had already been read
+// This is a SIMULATED legacy scan order, not the legacy code itself: it reproduces the ordering
+// that this benchmark measures. The earlier `select` operation already ranked first.
 export function legacySelect(index, symbol, { scanFiles = 8, maxBytes = 6000 } = {}) {
   const files = [...index.files.values()].filter((f) => f.text);
   const taken = files.slice(0, scanFiles);

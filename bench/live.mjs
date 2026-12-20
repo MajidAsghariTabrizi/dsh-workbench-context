@@ -3,7 +3,7 @@
 // dsh CLI (headless). It SPENDS TOKENS; the operator starts it. Arm A = profile bench-a (dsh-base +
 // dsh-headless), Arm B = bench-b (+ the dsh-workbench-context plugin bundle). Resumable: one ledger record per task-run
 // (bench/live/ledger/<run-id>/<task>-r<round>-<arm>.json); a final record is skipped on resume.
-// Sequential, round-major, arm order AB/BA alternating by round. Protocol: docs/live-protocol.md.
+// Sequential, round-major, arm order AB/BA alternating by round. Protocol: bench/live/PROTOCOL.md (repository-only: the live trial is not in the npm package).
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARMS, EXIT, LEDGER_DIR, RUN_ID_RE, currentDefaultRoute, defaultRunId, loadManifest, parseArgs, parseSelection, routeId } from './live/lib/config.mjs';

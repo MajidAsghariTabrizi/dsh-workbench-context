@@ -2,9 +2,12 @@
 
 LIVE = real model calls through the real dsh CLI (headless), so real spend. The operator starts every live
 command; nothing in this document has been run against the model yet. Everything the runner writes lives under
-`bench/live/` (`ledger/` and `results/` are gitignored). The task suite
-`D:\PycharmProjects\pythonProject\Benchmark\harness-evolve\bench30` is read-only and is only ever touched
-through its own `runner.py`.
+`bench/live/` (`ledger/` and `results/` are gitignored).
+
+This protocol lives in the repository and is **not** part of the published npm package: the live trial needs a
+private task suite that is not distributed here. Point the runner at your own suite with `LIVE_SUITE_ROOT`
+(a directory holding `runner.py`, `manifest.json` and `validation.json`); the suite is read-only and is only
+ever touched through its own `runner.py`. The demo, the unit tests and the offline benchmark need none of this.
 
 Runner: `node bench/live.mjs` (Node 24, ESM, no dependencies; helpers in `bench/live/lib/`). Machine facts
 below are for the host that produced them: Windows, Node v24.23.0, Python 3.14.3, dsh 0.1.0-rc.7.
@@ -19,7 +22,7 @@ below are for the host that produced them: Windows, Node v24.23.0, Python 3.14.3
 | Order | sequential, one task-run at a time, **round-major**: a whole round over all tasks completes before the next starts, so a partial invocation still yields a complete paired comparison at every round boundary |
 | Arm order | alternates by round (AB/BA reversal): round 1 A then B, round 2 B then A, round 3 A then B, per task |
 | Prompt | identical for both arms: isolation rules + the task prompt + `allowedOperations` from `materialize` + finish instructions |
-| Model route | the owner's default route, unchanged (no provider/model rows in any overlay); the REAL `DSH_HOME` is used in place, never copied |
+| Model route | the operator's default route, unchanged (no provider/model rows in any overlay); the REAL `DSH_HOME` is used in place, never copied |
 | Agent budget | 300 s per task-run (hard cap 900 s). The suite README defines `timeoutSeconds` as the *grader* bound, not the agent budget, so the manifest value is not used |
 | Isolation per run | fresh worktree (`materialize` with trial `<run-id>-r<round>-<arm>`), per-run overlay, session log under the ledger dir, grading through `runner.py grade` |
 
@@ -120,11 +123,11 @@ node bench/live.mjs summary --run-id latest --expect-route <provider>/<model>
 Default `--run-id` is `live-YYYYMMDD-HHMMSS`; pass an explicit one for anything you intend to resume.
 Exit codes: 0 ok · 1 usage/setup/pipeline error · 3 budget exhausted.
 
-What `setup` does, exactly: scaffolds `C:\Users\ma.asghari\.dsh\profiles\bench-a` and `bench-b` the way
+What `setup` does, exactly: scaffolds `<DSH_HOME>/profiles/bench-a` and `bench-b` (`DSH_HOME` = `LIVE_DSH_HOME`, default `~/.dsh`) the way
 `dsh plugin` does on rc.7 (`package.json` with `dsh.profile.bundles`, an empty `cordis.patch.yml`, a
 `pnpm-workspace.yaml` with `nodeLinker: hoisted` / `autoInstallPeers: false`; existing files are never
 touched), then for bench-b only: `pnpm remove dsh-workbench-context` (errors ignored) → `pnpm add
---ignore-scripts D:/PycharmProjects/github-work/dsh-workbench/dist/dsh-workbench-context-0.1.0.tgz` → add
+--ignore-scripts <repo>/dist/dsh-workbench-context-0.1.0.tgz` → add
 `dsh-workbench-context` to `dsh.profile.bundles` (`package.json` rewritten as UTF-8 **without BOM**). It then
 verifies both arms with `dsh --profile <arm> --dump-config`: bench-b must contain the row
 `id: dsh-workbench-context` (regex `^\s*-?\s*id: dsh-workbench-context\s*$`), bench-a must not; it fails
@@ -137,9 +140,9 @@ validation baseline, `FAIL`) → the per-run overlay composed through `bench-b -
 **booted** in that worktree with `--help` (every plugin loads with the overlay) → the full execution plan
 printed → a ledger skeleton `bench/live/ledger/<run-id>/plan.json` written (no task-run records).
 
-**Cleanup:** delete `C:\Users\ma.asghari\.dsh\profiles\bench-a` and `C:\Users\ma.asghari\.dsh\profiles\bench-b`.
-Ledger trials remain under `Benchmark\artifacts\scratch-archive\bench30\trials\<id>\` (the suite's own
-location); delete them there if the worktrees are no longer wanted.
+**Cleanup:** delete `<DSH_HOME>/profiles/bench-a` and `<DSH_HOME>/profiles/bench-b`.
+Ledger trials remain in the suite's own trials directory (`<LIVE_SUITE_ROOT>/../trials/<id>/` as the suite
+lays them out); delete them there if the worktrees are no longer wanted.
 
 ## 4. Evidence
 
@@ -157,7 +160,7 @@ Summary `bench/live/results/<run-id>-summary.{json,md}`: pass counts per arm × 
 not-observed buckets, toolCalls and `workbench_context` calls per arm, route distribution with a warning for
 any run on an unexpected route (the modal route unless `--expect-route`) and for any run whose route could not
 be captured (stored `null`, never invented), non-final statuses, missing runs, non-zero exit codes. Results
-are never merged with any historical file under `harness-evolve`.
+are never merged with any historical file from an earlier private suite.
 
 Per-run overlay (UTF-8 no BOM, literally starts with `- id:`):
 
