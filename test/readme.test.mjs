@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readme = () => readFileSync(join(ROOT, 'README.md'), 'utf8');
 
-// Documented normalization: line endings (CRLF -> LF) and a trailing newline. Nothing else.
-const norm = (s) => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+// Documented normalization: line endings (CRLF/CR -> LF) and a trailing newline. Nothing else.
+const norm = (s) => s.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n+$/, '');
 const fence = (block) => block.split('\n').slice(1, -1).join('\n'); // strip the ```text opener and closer
 
 function block(name) {

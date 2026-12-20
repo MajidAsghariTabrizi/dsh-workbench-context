@@ -30,6 +30,11 @@ All notable changes to this project are documented here. The format follows
 - Python relative imports are resolved statically: `from .policy import x`, `from ..a.b import x` and dotted absolute
   imports resolve to files instead of landing unresolved, and a name imported by a package `__init__.py` is treated as
   a re-export (so the package barrel is an importer, followed through, and not reported as a caller).
+- CRLF checkouts no longer change the answer. Every analyzer splits on `\n` and anchors its patterns at the
+  line end, so a file with CRLF line endings (a Windows checkout, or a repository that stores CRLF) resolved no
+  imports and reported no callers. The indexer now normalizes line endings on read; line numbers, columns and the
+  recorded on-disk byte size are unchanged. `.gitattributes` pins the repository to LF, and `test/crlf.test.mjs`
+  covers both languages.
 - The alias-grep plan row derives `--include=*.py` / `--include=*.js` from the evidence files instead of always
   suggesting TypeScript globs.
 - The generated `bench/results/offline.md` ended with a stray blank line; the writer now emits exactly one newline.

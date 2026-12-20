@@ -1,0 +1,6 @@
+# Every text file in this repository is stored and checked out with LF. The demo transcripts in the
+# README quote byte counts of the example files, and the Python/JS examples must analyse identically on
+# Windows, macOS and Linux, so a CRLF checkout (git's default autocrlf on Windows) is not acceptable.
+* text=auto eol=lf
+*.png binary
+*.tgz binary
