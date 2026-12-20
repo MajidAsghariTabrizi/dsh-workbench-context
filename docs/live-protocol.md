@@ -91,6 +91,16 @@ npm pack --pack-destination dist            # -> dist/dsh-workbench-context-0.1.
 node bench/live.mjs setup                   # add --pack to run the npm pack step first
 
 # 2. Dry-run — the pipeline proof, no model call (exit 0 = all checks passed)
+
+**Route guard (mandatory).** A headless run uses the owner's settings default model; a `--patch` row cannot
+override it and this runner never edits settings. The operator names the authorized route with
+`--expect-route provider/model`; before the first model call the settings default must already equal it, and any
+executed task-run that turns out to have used another route stops the whole invocation (exit 4, record kept as
+non-final `route_mismatch` evidence):
+
+```powershell
+node bench/live.mjs route --expect-route zai/glm-5.4   # prints the settings default and whether it matches (no model call)
+```
 node bench/live.mjs run --dry-run
 
 # 3. One-pair pilot — one task, one round, both arms (2 task-runs, A then B)
