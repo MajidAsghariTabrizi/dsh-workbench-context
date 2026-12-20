@@ -42,6 +42,10 @@ test('normal budget: definition, alias caller, barrel importer and tests; distra
   assert.equal(r.evidence.find((e) => e.path === 'packages/zeta/src/index.ts').kind, 'importer');
   assert.deepEqual(new Set(r.tests), new Set(['packages/zeta/src/rules/deep/owner.test.ts', 'packages/beta/src/checkout.test.ts']));
   assert.deepEqual(r.aliases, ['validateOrder']);
+  // Plan commands run from the workspace root: every path in them is workspace-relative.
+  const testCmd = r.plan.find((p) => p.step === 'test')?.cmd ?? '';
+  assert.match(testCmd, /^node --test packages\/zeta\/src\/rules\/deep\/owner\.test\.ts/, 'test command uses the workspace-relative path: ' + testCmd);
+  assert.ok(r.plan.every((p) => p.status === 'planned'), 'nothing is claimed as executed');
   assert.ok(r.shadowed.some((s) => s.path === 'packages/gamma/src/other.ts' && /another file/.test(s.reason)));
   assert.ok(r.shadowed.some((s) => s.path === 'packages/uni/src/module with ünicode.ts'), 'unicode path handled');
   assert.equal(r.definition.startLine, 3); assert.equal(r.definition.endLine, 6);
@@ -131,12 +135,14 @@ test('stale edits: a rebuilt index reflects changed line numbers (no hidden cach
 });
 
 test('determinism and cost accounting: identical output across runs; edges considered are reported', async () => {
-  const a = selectContext(await indexed(), { symbol: 'canOrder' });
+  const ix = await indexed();
+  const a = selectContext(ix, { symbol: 'canOrder' });
   const b = selectContext(await indexed(), { symbol: 'canOrder' });
   const stable = (r) => { const { elapsedMs, ...stats } = r.stats; return JSON.stringify({ ...r, stats }); };
   assert.equal(stable(a), stable(b), 'output is byte-identical for a fixed index; only the measured elapsedMs may differ');
   assert.equal(typeof a.stats.elapsedMs, 'number');
   assert.ok(a.stats.edgesConsidered >= 1); assert.ok(a.stats.itemsRanked >= 4); assert.ok(a.stats.elapsedMs >= 0);
+  assert.equal(a.stats.files, ix.files.size, 'stats.files is the number of indexed files, not zero');
 });
 
 test('semantic upgrade: LSP definition and references outrank static evidence and are labelled verified', async () => {

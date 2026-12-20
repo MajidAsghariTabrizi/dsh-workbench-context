@@ -1,6 +1,6 @@
 {
-  "startedAt": "2026-12-20T10:06:00.751Z",
-  "finishedAt": "2026-12-20T10:06:00.990Z",
+  "startedAt": "2026-12-20T11:05:59.422Z",
+  "finishedAt": "2026-12-20T11:05:59.519Z",
   "node": "v24.23.0",
   "platform": "win32",
   "gates": {
@@ -34,10 +34,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 748,
-      "ms": 2.25,
+      "ms": 1.3,
       "edges": 4,
       "itemsRanked": 5,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -51,10 +51,10 @@
       "leaked": 0,
       "files": 6,
       "bytes": 855,
-      "ms": 0.59,
+      "ms": 0.43,
       "edges": 8,
       "itemsRanked": 6,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -68,10 +68,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 625,
-      "ms": 0.2,
+      "ms": 0.14,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -85,10 +85,10 @@
       "leaked": 0,
       "files": 6,
       "bytes": 855,
-      "ms": 0.15,
+      "ms": 0.08,
       "edges": 8,
       "itemsRanked": 6,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -102,10 +102,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 770,
-      "ms": 0.2,
+      "ms": 0.12,
       "edges": 4,
       "itemsRanked": 5,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -119,10 +119,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 565,
-      "ms": 0.19,
+      "ms": 0.12,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -136,10 +136,10 @@
       "leaked": 0,
       "files": 6,
       "bytes": 955,
-      "ms": 0.21,
+      "ms": 0.14,
       "edges": 8,
       "itemsRanked": 6,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -153,10 +153,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 710,
-      "ms": 0.2,
+      "ms": 0.15,
       "edges": 4,
       "itemsRanked": 5,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -170,10 +170,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 832,
-      "ms": 0.24,
+      "ms": 0.19,
       "edges": 6,
       "itemsRanked": 5,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -187,10 +187,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 628,
-      "ms": 0.14,
+      "ms": 0.12,
       "edges": 6,
       "itemsRanked": 5,
-      "indexMs": 75.8,
+      "indexMs": 14.6,
       "indexFiles": 70
     },
     {
@@ -204,7 +204,7 @@
       "leaked": 0,
       "files": 6,
       "bytes": 701,
-      "ms": 0.31,
+      "ms": 0.17,
       "edges": 5,
       "itemsRanked": 6,
       "indexMs": 2.1,
@@ -221,7 +221,7 @@
       "leaked": 0,
       "files": 3,
       "bytes": 366,
-      "ms": 0.32,
+      "ms": 0.11,
       "edges": 2,
       "itemsRanked": 3,
       "indexMs": 2.1,
@@ -238,7 +238,7 @@
       "leaked": 0,
       "files": 6,
       "bytes": 657,
-      "ms": 0.34,
+      "ms": 0.13,
       "edges": 5,
       "itemsRanked": 6,
       "indexMs": 2.1,
@@ -255,7 +255,7 @@
       "leaked": 0,
       "files": 5,
       "bytes": 604,
-      "ms": 0.39,
+      "ms": 0.11,
       "edges": 4,
       "itemsRanked": 5,
       "indexMs": 2.1,
@@ -272,7 +272,7 @@
       "leaked": 0,
       "files": 6,
       "bytes": 657,
-      "ms": 0.19,
+      "ms": 0.07,
       "edges": 5,
       "itemsRanked": 6,
       "indexMs": 2.1,
@@ -289,7 +289,7 @@
       "leaked": 0,
       "files": 6,
       "bytes": 701,
-      "ms": 0.14,
+      "ms": 0.06,
       "edges": 5,
       "itemsRanked": 6,
       "indexMs": 2.1,
@@ -306,7 +306,7 @@
       "leaked": 0,
       "files": 5,
       "bytes": 604,
-      "ms": 0.11,
+      "ms": 0.05,
       "edges": 4,
       "itemsRanked": 5,
       "indexMs": 2.1,
@@ -323,7 +323,7 @@
       "leaked": 0,
       "files": 6,
       "bytes": 657,
-      "ms": 0.13,
+      "ms": 0.06,
       "edges": 5,
       "itemsRanked": 6,
       "indexMs": 2.1,
@@ -340,7 +340,7 @@
       "leaked": 0,
       "files": 5,
       "bytes": 604,
-      "ms": 0.09,
+      "ms": 0.04,
       "edges": 4,
       "itemsRanked": 5,
       "indexMs": 2.1,
@@ -357,7 +357,7 @@
       "leaked": 0,
       "files": 4,
       "bytes": 443,
-      "ms": 0.14,
+      "ms": 0.06,
       "edges": 3,
       "itemsRanked": 4,
       "indexMs": 2.1,
@@ -374,10 +374,10 @@
       "leaked": 0,
       "files": 6,
       "bytes": 629,
-      "ms": 0.37,
+      "ms": 0.21,
       "edges": 4,
       "itemsRanked": 6,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -391,10 +391,10 @@
       "leaked": 0,
       "files": 8,
       "bytes": 858,
-      "ms": 0.36,
+      "ms": 0.17,
       "edges": 6,
       "itemsRanked": 8,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -408,10 +408,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 567,
-      "ms": 0.32,
+      "ms": 0.38,
       "edges": 3,
       "itemsRanked": 5,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -425,10 +425,10 @@
       "leaked": 0,
       "files": 8,
       "bytes": 858,
-      "ms": 0.31,
+      "ms": 0.07,
       "edges": 6,
       "itemsRanked": 8,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -442,10 +442,10 @@
       "leaked": 0,
       "files": 8,
       "bytes": 858,
-      "ms": 0.16,
+      "ms": 0.05,
       "edges": 6,
       "itemsRanked": 8,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -459,10 +459,10 @@
       "leaked": 0,
       "files": 8,
       "bytes": 858,
-      "ms": 0.08,
+      "ms": 0.05,
       "edges": 6,
       "itemsRanked": 8,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -476,10 +476,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 434,
-      "ms": 0.11,
+      "ms": 0.09,
       "edges": 2,
       "itemsRanked": 4,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -496,7 +496,7 @@
       "ms": 0.07,
       "edges": 3,
       "itemsRanked": 5,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -513,7 +513,7 @@
       "ms": 0.04,
       "edges": 4,
       "itemsRanked": 6,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     },
     {
@@ -527,10 +527,10 @@
       "leaked": 0,
       "files": 6,
       "bytes": 629,
-      "ms": 0.04,
+      "ms": 0.05,
       "edges": 4,
       "itemsRanked": 6,
-      "indexMs": 3.5,
+      "indexMs": 2.6,
       "indexFiles": 35
     }
   ],
@@ -546,10 +546,10 @@
       "leaked": 0,
       "files": 7,
       "bytes": 1016,
-      "ms": 0.07,
+      "ms": 0.16,
       "edges": 6,
       "itemsRanked": 7,
-      "indexMs": 4.4,
+      "indexMs": 3.3,
       "indexFiles": 58
     },
     {
@@ -563,10 +563,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 481,
-      "ms": 0.13,
+      "ms": 0.36,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 4.4,
+      "indexMs": 3.3,
       "indexFiles": 58
     },
     {
@@ -580,10 +580,10 @@
       "leaked": 0,
       "files": 7,
       "bytes": 1016,
-      "ms": 1.05,
+      "ms": 0.07,
       "edges": 6,
       "itemsRanked": 7,
-      "indexMs": 4.4,
+      "indexMs": 3.3,
       "indexFiles": 58
     },
     {
@@ -597,10 +597,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 481,
-      "ms": 0.06,
+      "ms": 0.02,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 4.4,
+      "indexMs": 3.3,
       "indexFiles": 58
     },
     {
@@ -614,10 +614,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 441,
-      "ms": 0.04,
+      "ms": 0.03,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 1.2,
+      "indexMs": 1.1,
       "indexFiles": 41
     },
     {
@@ -631,10 +631,10 @@
       "leaked": 0,
       "files": 4,
       "bytes": 463,
-      "ms": 0.15,
+      "ms": 0.11,
       "edges": 3,
       "itemsRanked": 4,
-      "indexMs": 1.2,
+      "indexMs": 1.1,
       "indexFiles": 41
     },
     {
@@ -651,7 +651,7 @@
       "ms": 0.02,
       "edges": 2,
       "itemsRanked": 3,
-      "indexMs": 1.2,
+      "indexMs": 1.1,
       "indexFiles": 41
     },
     {
@@ -668,7 +668,7 @@
       "ms": 0.02,
       "edges": 2,
       "itemsRanked": 3,
-      "indexMs": 1.2,
+      "indexMs": 1.1,
       "indexFiles": 41
     },
     {
@@ -682,10 +682,10 @@
       "leaked": 0,
       "files": 2,
       "bytes": 222,
-      "ms": 0.34,
+      "ms": 0.08,
       "edges": 0,
       "itemsRanked": 2,
-      "indexMs": 1.5,
+      "indexMs": 1.3,
       "indexFiles": 24
     },
     {
@@ -699,10 +699,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 531,
-      "ms": 0.26,
+      "ms": 0.09,
       "edges": 3,
       "itemsRanked": 5,
-      "indexMs": 1.5,
+      "indexMs": 1.3,
       "indexFiles": 24
     },
     {
@@ -716,10 +716,10 @@
       "leaked": 0,
       "files": 3,
       "bytes": 337,
-      "ms": 0.19,
+      "ms": 0.06,
       "edges": 1,
       "itemsRanked": 3,
-      "indexMs": 1.5,
+      "indexMs": 1.3,
       "indexFiles": 24
     },
     {
@@ -733,10 +733,10 @@
       "leaked": 0,
       "files": 5,
       "bytes": 531,
-      "ms": 0.13,
+      "ms": 0.03,
       "edges": 3,
       "itemsRanked": 5,
-      "indexMs": 1.5,
+      "indexMs": 1.3,
       "indexFiles": 24
     }
   ],
@@ -1578,30 +1578,30 @@
       }
     },
     "latencyMs": {
-      "newP50": 0.021,
-      "newP95": 0.057,
-      "legacyScanAllP50": 0.006,
-      "legacyScanAllP95": 0.016
+      "newP50": 0.023,
+      "newP95": 0.042,
+      "legacyScanAllP50": 0.005,
+      "legacyScanAllP95": 0.009
     }
   },
   "largeWorkspace": {
     "files": 1890,
     "dirs": 305,
     "bytesRead": 164005,
-    "indexMs": 57.3,
-    "selectMs": 6.74,
+    "indexMs": 24.2,
+    "selectMs": 3.93,
     "edgesConsidered": 1503,
     "itemsRanked": 1504,
     "evidenceFiles": 8,
     "bytes": 999,
     "partial": true,
-    "heapDeltaMB": 10.1,
+    "heapDeltaMB": 4.8,
     "definitionOk": true
   },
   "indexSizes": [
     {
       "files": 70,
-      "indexMs": 75.8
+      "indexMs": 14.6
     },
     {
       "files": 49,
@@ -1609,7 +1609,7 @@
     },
     {
       "files": 35,
-      "indexMs": 3.5
+      "indexMs": 2.6
     }
   ]
 }

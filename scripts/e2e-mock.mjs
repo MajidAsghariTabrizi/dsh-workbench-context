@@ -4,6 +4,7 @@
 // Usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out <evidence-dir>]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, statSync } from 'node:fs';
+import { zstdDecompressSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,6 +23,9 @@ const req = createRequire(dshAnchor);
 const { startMockLlmServer } = await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-llm-mock-server')).href);
 const dshBin = join(dirname(dshAnchor), 'lib', 'bin.js');
 
+// The isolated home only: earlier runs leave session artifacts behind and a backend configured for
+// zstd refuses to open a root that still holds plain .jsonl files.
+rmSync(join(dshHome, 'sessions'), { recursive: true, force: true });
 const wsDir = join(dshHome, 'e2e-workspace');
 rmSync(wsDir, { recursive: true, force: true });
 const ws = genTs(101, 1);
@@ -45,11 +49,6 @@ const yaml = [
   '      - id: mock-model',
   '- id: session-title-llm',
   '  disabled: true',
-  '- id: session-persistence-jsonl',
-  '  config:',
-  "    root: '" + join(dshHome, 'sessions').replaceAll('\\', '/') + "'",
-  '    compression: none',
-  '    packChunks: false',
 ].join('\n');
 writeFileSync(overlay, yaml + '\n');
 mkdirSync(outDir, { recursive: true });
@@ -72,10 +71,11 @@ const wallMs = Date.now() - t0;
 // Session log: DSH_HOME/sessions/**/session.jsonl (newest).
 const sessionsRoot = join(dshHome, 'sessions');
 let sessionFile = null, newest = 0;
-const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name === 'session.jsonl' && !p.includes('tool-call-bad')) { const m = statMtime(p); if (m > newest) { newest = m; sessionFile = p; } } } };
+const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/^session(\.v\d+)?\.jsonl(\.zstd)?$/.test(e.name)) { const m = statMtime(p); if (m > newest) { newest = m; sessionFile = p; } } } };
 function statMtime(p) { return statSync(p).mtimeMs; }
 if (existsSync(sessionsRoot)) walk(sessionsRoot);
-const lines = sessionFile ? readFileSync(sessionFile, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
+const rawLog = sessionFile ? (sessionFile.endsWith('.zstd') ? zstdDecompressSync(readFileSync(sessionFile)).toString('utf8') : readFileSync(sessionFile, 'utf8')) : '';
+const lines = rawLog.split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 const toolCalls = lines.filter((l) => l.type === 'tool/call' && l.data?.name === 'workbench_context').map((l) => ({ callId: l.data.callId, arguments: l.data.arguments }));
 const toolResults = lines.filter((l) => l.type === 'tool/result' && toolCalls.some((c) => c.callId === l.data?.message?.source?.callId)).map((l) => { const parts = (l.data.message.content ?? []).flatMap((c) => c.content ?? [c]); return { callId: l.data.message.source.callId, isError: parts.some((p) => p.isError === true), text: parts.map((c) => c.text ?? '').join('') }; });
 const resultText = toolResults[0]?.text ?? '';
@@ -93,7 +93,7 @@ const checks = {
   sessionLogFound: !!sessionFile,
 };
 const pass = Object.values(checks).every(Boolean);
-const evidence = { generatedAt: new Date().toISOString(), dshHome, workspace: wsDir, target: { symbol: target.symbol, anchor: target.anchor, owner: target.owner, ownerLine: target.ownerLine, callers: target.callers }, mockRequests: mock.requests?.length ?? null, mockEvents: events.map((e) => ({ attempt: e.attempt, kind: e.kind ?? e.type, behavior: e.behavior })), cli: { cmd: run.cmd, exit: run.status, wallMs, stdoutTail: run.stdout.slice(-300), stderrTail: run.stderr.slice(-600) }, sessionFile, toolCalls, toolResultHead: resultText.slice(0, 1800), checks, pass };
+const evidence = { generatedAt: new Date().toISOString(), dshHome, workspace: wsDir, target: { symbol: target.symbol, anchor: target.anchor, owner: target.owner, ownerLine: target.ownerLine, callers: target.callers }, mockRequests: mock.requests?.length ?? null, mockEvents: events.map((e) => ({ attempt: e.attempt, kind: e.kind ?? e.type, behavior: e.behavior })), cli: { cmd: run.cmd, exit: run.status, wallMs, stdoutTail: run.stdout.slice(-300), stderrTail: run.stderr.slice(-600) }, sessionFile, toolCalls, toolResult: resultText, checks, pass };
 writeFileSync(join(outDir, 'e2e-mock.json'), JSON.stringify(evidence, null, 2));
 console.log(JSON.stringify({ pass, checks, wallMs, exit: run.status, sessionFile, events: evidence.mockEvents }));
 if (!pass) { console.log('--- stdout tail ---' + run.stdout.slice(-800) + '\n--- stderr tail ---' + run.stderr.slice(-1500) + '\n--- result head ---' + resultText.slice(0, 1200)); process.exitCode = 1; }
