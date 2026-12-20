@@ -97,6 +97,20 @@ test('README: the benchmark block reports the committed gates and the shipped se
   assert.ok(text.includes('simulated scan, everything'), 'the legacy rows must stay labelled as a simulation');
 });
 
+test('README: no fenced line passes 96 columns except the real git grep output', async () => {
+  const { TRANSCRIPT_WIDTH } = await import('../scripts/demo.mjs');
+  const md = readme();
+  const grepText = block('checkout-grep');
+  const long = [];
+  let inFence = false;
+  for (const line of md.split('\n')) {
+    if (/^```/.test(line)) { inFence = !inFence; continue; }
+    if (!inFence || grepText.includes(line)) continue;
+    if (line.length > TRANSCRIPT_WIDTH) long.push(line.length + ': ' + line);
+  }
+  assert.deepEqual(long, [], 'lines wider than ' + TRANSCRIPT_WIDTH + ' columns');
+});
+
 test('README: the DSH request example is valid JSON with only fields the tool accepts', () => {
   const md = readme();
   const m = md.match(/```json\n(\{[^\n]*\})\n```/);

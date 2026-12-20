@@ -275,7 +275,7 @@ Limits are real and stated: dynamic imports and runtime wiring are invisible to 
 ## Evaluate and contribute
 
 ```sh
-npm test                   # unit, boundary, host-contract, packaging, every README transcript and both examples
+npm test                   # unit, contract, packaging, README transcripts, both examples
 node bench/offline.mjs     # deterministic offline benchmark; read-only unless --write
 ```
 
