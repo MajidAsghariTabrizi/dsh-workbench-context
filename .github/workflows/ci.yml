@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: tests + offline gates (node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Unit, contract and package tests
+        run: node --test "test/*.test.mjs"
+      - name: Offline benchmark gates (gold / broken / unseen / caps)
+        run: node bench/offline.mjs
+      - name: Pack must succeed and match the files allowlist
+        run: npm pack --dry-run --json --ignore-scripts > pack.json && node -e "const p=require('./pack.json')[0];const bad=p.files.filter(f=>/^(test|bench|scripts|node_modules)\//.test(f.path));if(bad.length){console.error('shipped:',bad);process.exit(1)}console.log(p.filename,p.entryCount,'files')"
