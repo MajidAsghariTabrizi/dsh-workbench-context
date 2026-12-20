@@ -23,7 +23,7 @@ test.after(() => rmSync(tmp, { recursive: true, force: true }));
 test('names: the plugin under test is dsh-workbench-context (owner rename), tool workbench_context, row regex exact', () => {
   assert.equal(WORKBENCH_BUNDLE, PKG.name, 'bundle id is derived from the repo package.json name');
   assert.equal(WORKBENCH_BUNDLE, 'dsh-workbench-context', 'pinned by owner decision — update here if renamed again');
-  assert.ok(WORKBENCH_TGZ.endsWith('dist\\dsh-workbench-context-0.1.0.tgz'), WORKBENCH_TGZ);
+  assert.ok(WORKBENCH_TGZ.endsWith(join('dist', 'dsh-workbench-context-0.1.0.tgz')), WORKBENCH_TGZ); // native separator: passes on Linux CI and Windows
   assert.equal(WORKBENCH_TOOL, 'workbench_context');
   for (const row of ['- id: dsh-workbench-context', '  - id: dsh-workbench-context  ', '- id: dsh-workbench-context\n  name: x']) assert.match(row, WORKBENCH_ROW_RE, JSON.stringify(row));
   for (const row of ['- id: dsh-workbench', '- id: dsh-workbench-context-x', '- id: x-dsh-workbench-context', '- id: dsh-workbench-contextual', 'name: dsh-workbench-context']) assert.doesNotMatch(row, WORKBENCH_ROW_RE, JSON.stringify(row));
