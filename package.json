@@ -28,7 +28,7 @@
   },
   "packageManager": "pnpm@12.6.0",
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\" \"examples/checkout/test/*.test.js\" \"examples/checkout/shop/*.test.js\"",
     "bench:offline": "node bench/offline.mjs"
   },
   "peerDependencies": {

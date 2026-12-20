@@ -1,0 +1,47 @@
+name: Bug report or missed caller
+description: Something the selector got wrong, or a caller/definition it did not find
+title: "[missed] canOrder in ..."
+labels: ["needs reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove credentials, tokens and private code before posting. For security issues use SECURITY.md instead of this form.
+  - type: textarea
+    id: definition
+    attributes:
+      label: Defining file and line
+      description: Where the symbol really lives, relative to your workspace root.
+      placeholder: src/policy.js:1
+    validations:
+      required: true
+  - type: textarea
+    id: caller
+    attributes:
+      label: The use site that was missed (or wrongly reported)
+      description: The import line and the call line, including any alias.
+      placeholder: |
+        import { canOrder as permitted } from "./policy.js"
+        return permitted(cart)
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: What you passed and what you got
+      description: The anchor, symbol, limits, and the result (definition, evidence paths, omitted counts). A JSON result is ideal.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version and DSH version
+      placeholder: dsh-workbench-context 0.1.0 on DSH 0.1.0-rc.7
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, in one sentence
+    validations:
+      required: false

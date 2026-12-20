@@ -27,9 +27,15 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --ignore-scripts --frozen-lockfile
-      - name: Unit, contract and package tests
-        run: node --test "test/*.test.mjs"
+      - name: Unit, contract, package and example tests
+        run: npm test
+      - name: Standalone demo self-check (real selector, example only)
+        run: node scripts/demo.mjs
       - name: Offline benchmark gates (gold / broken / unseen / caps)
         run: node bench/offline.mjs
       - name: Pack must succeed and match the files allowlist
-        run: npm pack --dry-run --json --ignore-scripts > pack.json && node -e "const p=require('./pack.json')[0];const bad=p.files.filter(f=>/^(test|bench|scripts|node_modules)\//.test(f.path));if(bad.length){console.error('shipped:',bad);process.exit(1)}console.log(p.filename,p.entryCount,'files')"
+        run: npm pack --dry-run --json --ignore-scripts > pack.json && node -e "const p=require('./pack.json')[0];const bad=p.files.filter(f=>/^(test|bench|scripts|examples|node_modules)\//.test(f.path));if(bad.length){console.error('shipped:',bad);process.exit(1)}console.log(p.filename,p.entryCount,'files')"
+      - name: Shipped files must not carry machine-specific paths
+        shell: bash
+        run: |
+          node -e 'const fs=require("fs");const p=require("./pack.json")[0];const bad=[];for(const f of p.files){const t=fs.readFileSync(f.path,"utf8");if(/(Users[\\/][A-Za-z0-9._-]+|PycharmProjects|harness-evolve)/.test(t))bad.push(f.path);}if(bad.length){console.error("machine-specific content:",bad);process.exit(1);}console.log("scanned",p.files.length,"shipped files: no machine-specific paths");'
