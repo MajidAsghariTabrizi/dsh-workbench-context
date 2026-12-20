@@ -59,6 +59,13 @@ The new selector is slower per query than a substring scan and says so: the scan
 | 0.1.0-rc.7 (global install) | **9 / 9** | **11 / 11**, 8.1 s wall | session log `session.jsonl` |
 | 0.3.0-rc.4 (pnpm-installed copy in a scratch dir) | **9 / 9** | **11 / 11**, 11.2 s wall | `engines.dsh` is enforced from the manifest without importing the plugin; session log `session.v4.jsonl.zstd` |
 
+Re-run after the selector fix, in a **minimal** isolated `DSH_HOME` (golden path only, no copied home): `pack`,
+`install (dsh plugin add)`, `bundle list`, `dump-config` (plugin row and config block), `remove`, `reinstall` and the
+five sentinel hashes all pass — 8 of 9 steps. The one step that does not complete is `boot`: the host itself exits with
+`user patch-layer watching requires the Cordis HMR service` in that minimal home, and the identical error appears with
+the plugin uninstalled (control run), so it is not a plugin finding. That step belongs to the fully provisioned home
+used for the two rows above; the end-to-end script needs the same boot path and was not re-run here.
+
 ## 4. End-to-end, spend-free
 
 `scripts/e2e-mock.mjs` boots the real `dsh` CLI on the isolated profile with a scripted mock LLM server (`@deepseek-ai/dsh-llm-mock-server`): turn 1 requests a call to `workbench_context`, turn 2 answers "done". The real agent loop and registry execute the packaged plugin against a real on-disk workspace through `ctx.fs`. Checks: CLI exit 0, final text `done`, exactly two model requests, exactly one tool call with the expected arguments, tool result not an error, definition path and line correct, callers listed, plan present and marked `planned`, no excluded content, session log found.

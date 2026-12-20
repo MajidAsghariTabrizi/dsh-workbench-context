@@ -18,9 +18,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..');
 // --dsh-root <dir>: the node_modules directory holding @deepseek-ai/{dsh,dsh-llm-mock-server} of the
 // host version under test. Resolution order: --dsh-root, $DSH_GLOBAL_ROOT, `npm root -g`.
+// Node 24 refuses to spawn a .cmd file without a shell (EINVAL), so on Windows the whole command goes through
+// the shell as one string; passing an argument array with shell:true is deprecated and unnecessary here.
+const npmGlobalRoot = () => {
+  const opts = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
+  try {
+    return process.platform === 'win32'
+      ? execFileSync('npm root -g', { ...opts, shell: true }).trim()
+      : execFileSync('npm', ['root', '-g'], opts).trim();
+  } catch { return ''; }
+};
 const globalRoot = process.argv.includes('--dsh-root') ? process.argv[process.argv.indexOf('--dsh-root') + 1]
   : process.env.DSH_GLOBAL_ROOT ? process.env.DSH_GLOBAL_ROOT
-  : (() => { try { return execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } })();
+  : npmGlobalRoot();
 const dshAnchor = join(globalRoot, '@deepseek-ai', 'dsh', 'package.json');
 if (!globalRoot || !existsSync(dshAnchor)) {
   console.error('cannot locate an installed @deepseek-ai/dsh package. Pass --dsh-root <dir> (the node_modules directory that holds @deepseek-ai/dsh), or set DSH_GLOBAL_ROOT, or install the host globally first: npm i -g @deepseek-ai/dsh');

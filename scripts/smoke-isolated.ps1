@@ -43,12 +43,18 @@ $sha = (Get-FileHash $tgz -Algorithm SHA256).Hash.ToLower()
 Step 'pack' (Test-Path $tgz) "$tgz sha256=$sha"
 
 $env:DSH_HOME = $DshHome
-Set-Location $prof
-# pnpm treats a re-packed tarball with the same file: spec as up to date: always remove first.
-pnpm remove dsh-workbench-context 2>&1 | Out-Null
-$add = pnpm add --ignore-scripts --registry https://registry.npmjs.org/ $tgz 2>&1 | Out-String
+# Enter the profile directory for real: a short (8.3) temp path can defeat Set-Location, and a silent failure here
+# would run the package manager in the repository instead of in the isolated home.
+Set-Location -LiteralPath $prof
+if (-not (Test-Path (Join-Path (Get-Location).Path 'package.json'))) { Write-Error ('cannot enter profile directory: ' + $prof + ' (cwd is ' + (Get-Location).Path + ')'); exit 4 }
+# Install through the documented command (`dsh plugin add` forwards to pnpm inside the profile directory, which is
+# what puts node_modules next to the profile manifest). A re-packed tarball with the same file: spec is treated as
+# up to date, so always remove first.
+Invoke-Dsh plugin --profile $Profile remove dsh-workbench-context 2>&1 | Out-Null
+$add = Invoke-Dsh plugin --profile $Profile add $tgz 2>&1 | Out-String
 $addExit = $LASTEXITCODE
-Step 'pnpm add (what dsh plugin add forwards to)' ($addExit -eq 0) ('exit=' + $addExit + ' ' + (($add -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 2) -join ' | '))
+Step 'install (dsh plugin add)' ($addExit -eq 0) ('exit=' + $addExit + ' ' + (($add -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 2) -join ' | '))
+if (-not (Test-Path (Join-Path $prof 'node_modules/dsh-workbench-context/package.json'))) { Step 'install landed in the profile node_modules' $false ('missing ' + (Join-Path $prof 'node_modules/dsh-workbench-context/package.json')) }
 
 # Register in the profile's bundle list (dsh plugin add does not do this).
 $pj = Get-Content (Join-Path $prof 'package.json') -Raw | ConvertFrom-Json
@@ -67,15 +73,15 @@ $bootFail = 'plugin tree failed to load|plugins? failed to load|requires the Cor
 $reachedModel = [bool]($boot -match '(?i)model|api[ _-]?key|credential|provider|unauthorized|401|fetch failed|ENOTFOUND|ECONNREFUSED|mock|Reply|OK')
 Step 'boot loads the whole plugin tree (any failure is the model step, never a plugin)' ((-not ($boot -match $bootFail)) -and $reachedModel) "reachedModel=$reachedModel observed: $bootErr"
 
-$rm = pnpm remove dsh-workbench-context 2>&1 | Out-String
+$rm = Invoke-Dsh plugin --profile $Profile remove dsh-workbench-context 2>&1 | Out-String
 $pj = Get-Content (Join-Path $prof 'package.json') -Raw | ConvertFrom-Json
 $pj.dsh.profile.bundles = @($pj.dsh.profile.bundles | Where-Object { $_ -ne 'dsh-workbench-context' })
 Write-NoBom (Join-Path $prof 'package.json') ($pj | ConvertTo-Json -Depth 10)
 $dump2 = Invoke-Dsh --profile $Profile --dump-config 2>&1 | Out-String
 Step 'remove: plugin gone from the composed profile' (-not ($dump2 -match $rowRe)) 'dump-config no longer lists dsh-workbench-context'
 
-pnpm remove dsh-workbench-context 2>&1 | Out-Null
-$add2 = pnpm add --ignore-scripts --registry https://registry.npmjs.org/ $tgz 2>&1 | Out-String
+Invoke-Dsh plugin --profile $Profile remove dsh-workbench-context 2>&1 | Out-Null
+$add2 = Invoke-Dsh plugin --profile $Profile add $tgz 2>&1 | Out-String
 $pj = Get-Content (Join-Path $prof 'package.json') -Raw | ConvertFrom-Json
 $pj.dsh.profile.bundles = @($pj.dsh.profile.bundles) + 'dsh-workbench-context'
 Write-NoBom (Join-Path $prof 'package.json') ($pj | ConvertTo-Json -Depth 10)
@@ -88,9 +94,9 @@ foreach ($k in $before.Keys) { if ($before[$k] -ne $after[$k]) { $changed += $k 
 Step 'sentinels: real home and global npm root unchanged' ($changed.Count -eq 0) ($(if ($changed.Count) { 'CHANGED: ' + ($changed -join ', ') } else { ($sentinels.Count + 1).ToString() + ' sentinel hashes identical' }))
 
 Write-Output ("RESULT: " + $(if ($script:failures -eq 0) { 'PASS' } else { "FAIL ($script:failures)" }) + " tgz=" + (Split-Path $tgz -Leaf) + " sha256=" + $sha)
-if ($script:failures -gt 0) { exit 1 }
 Set-Location $startLocation
 
 # Machine-readable result: verification reads this file rather than console text.
 $summary = [ordered]@{ pass = ($script:failures -eq 0); failedSteps = $script:failures; tgz = (Split-Path $tgz -Leaf); sha256 = $sha; generatedAt = (Get-Date).ToUniversalTime().ToString('o'); dshBin = $DshBin; steps = @($results) }
 Write-NoBom (Join-Path $DshHome 'smoke-result.json') ($summary | ConvertTo-Json -Depth 4)
+if ($script:failures -gt 0) { exit 1 }
