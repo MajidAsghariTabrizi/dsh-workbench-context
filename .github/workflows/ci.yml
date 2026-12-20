@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: tests + offline gates (node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Unit, contract, package and example tests
+        run: npm test
+      - name: Standalone demo self-check (real selector, example only)
+        run: node scripts/demo.mjs
+      - name: Python interpreter for the second example
+        shell: bash
+        run: |
+          for c in python3 python; do
+            if command -v "$c" >/dev/null 2>&1 && "$c" --version >/dev/null 2>&1; then echo "python command: $c ($("$c" --version 2>&1))"; exit 0; fi
+          done
+          echo "no python interpreter on this runner: the Python example still runs, its behavior check is skipped with a notice"
+      - name: Proof that the answer can change (checkout, reroute + behavior flip)
+        run: node scripts/demo.mjs --compare
+      - name: Python example (package re-export) and its compare proof
+        run: |
+          node scripts/demo.mjs --example subscriptions
+          node scripts/demo.mjs --example subscriptions --compare
+      - name: Offline benchmark gates (gold / broken / unseen / caps)
+        run: node bench/offline.mjs
+      - name: Pack must succeed and match the files allowlist
+        run: npm pack --dry-run --json --ignore-scripts > pack.json && node -e "const p=require('./pack.json')[0];const bad=p.files.filter(f=>/^(test|bench|scripts|examples|node_modules)\//.test(f.path));if(bad.length){console.error('shipped:',bad);process.exit(1)}console.log(p.filename,p.entryCount,'files')"
+      - name: Shipped files must not carry machine-specific paths
+        shell: bash
+        run: |
+          node -e 'const fs=require("fs");const p=require("./pack.json")[0];const bad=[];for(const f of p.files){const t=fs.readFileSync(f.path,"utf8");if(/(Users[\\/][A-Za-z0-9._-]+|PycharmProjects|harness-evolve)/.test(t))bad.push(f.path);}if(bad.length){console.error("machine-specific content:",bad);process.exit(1);}console.log("scanned",p.files.length,"shipped files: no machine-specific paths");'
