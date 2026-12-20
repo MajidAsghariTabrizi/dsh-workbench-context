@@ -165,32 +165,70 @@ export function verifyPythonDemo(result) {
 
 const locate = (e) => e.path + ':' + e.ranges[0].startLine + (e.ranges[0].endLine > e.ranges[0].startLine ? '-' + e.ranges[0].endLine : '');
 
+// The transcript is pasted into a README and read in a normal terminal, so no line may pass
+// TRANSCRIPT_WIDTH columns. A row is a label plus segments (location, reason, score): segments
+// are packed greedily, a segment that does not fit starts a continuation line aligned under the
+// first one, and a segment longer than the remaining room is wrapped at word boundaries.
+export const TRANSCRIPT_WIDTH = 96;
+export const CONT = '    ';
+export function row(label, segments, width = TRANSCRIPT_WIDTH) {
+  const out = [];
+  let cur = '';
+  let first = true;
+  const prefix = () => (first ? label : CONT);
+  const room = () => width - prefix().length;
+  const flush = () => { if (cur.length) { out.push(prefix() + cur); first = false; cur = ''; } };
+  const wrapWords = (text, r) => {
+    const parts = [];
+    let line = '';
+    for (const w of String(text).split(' ')) {
+      if (!line.length) line = w;
+      else if (line.length + 1 + w.length <= r) line += ' ' + w;
+      else { parts.push(line); line = w; }
+    }
+    parts.push(line);
+    return parts;
+  };
+  for (const seg of segments.map((s) => String(s ?? '')).filter((s) => s.length)) {
+    if (cur.length && cur.length + 2 + seg.length <= room()) { cur += '  ' + seg; continue; }
+    if (cur.length) flush();
+    if (seg.length <= room()) { cur = seg; continue; }
+    const parts = wrapWords(seg, room());
+    for (let i = 0; i < parts.length - 1; i++) { out.push(prefix() + parts[i]); first = false; }
+    cur = parts[parts.length - 1];
+  }
+  flush();
+  return out;
+}
+
+const omittedText = (omitted) => Object.entries(omitted).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ') || 'nothing';
+
 export function renderDemo(result, { manualTestCommand = MANUAL_TEST_COMMAND } = {}) {
   const lines = [];
   lines.push('workbench_context  symbol ' + result.symbol + '  anchor ' + result.anchor + '  intent ' + result.intent);
   lines.push('budget  up to ' + result.limits.maxFiles + ' files / ' + result.limits.maxBytes + ' bytes');
-  lines.push('definition  ' + (result.definition ? locate({ path: result.definition.path, ranges: [{ startLine: result.definition.startLine, endLine: result.definition.endLine }] }) + '  ' + result.definition.kind + (result.definition.exported ? ', exported' : '') + '  (confidence: ' + result.definition.confidence + ')' : 'none'));
+  lines.push(...row('definition  ', result.definition
+    ? [locate({ path: result.definition.path, ranges: [{ startLine: result.definition.startLine, endLine: result.definition.endLine }] }) + '  ' + result.definition.kind + (result.definition.exported ? ', exported' : ''), '(confidence: ' + result.definition.confidence + ')']
+    : ['none']));
   for (const e of result.evidence.filter((x) => x.kind !== 'definition')) {
-    lines.push(e.kind.padEnd(11) + ' ' + locate(e) + '  ' + e.reason + '  [score ' + e.score + ']');
+    lines.push(...row(e.kind.padEnd(9) + ' ', [locate(e), e.reason, '[' + e.score + ']']));
   }
   if (!result.evidence.some((e) => e.kind === 'definition' && e.path === (result.definition ? result.definition.path : ''))) lines.push('definition file was not included in the returned excerpts');
   if (result.shadowed.length) {
     lines.push('');
     lines.push('same-name declarations not reached from the anchor (excluded on purpose):');
-    for (const s of result.shadowed) lines.push('  ' + s.path + ':' + s.line + '  ' + s.kind + ' ' + result.symbol + '  ' + s.reason);
+    for (const s of result.shadowed) lines.push(...row('  ', [s.path + ':' + s.line, s.kind + ' ' + result.symbol, s.reason]));
   }
   lines.push('');
-  lines.push('tests found by the selector  ' + (result.tests.length ? result.tests.join(', ') : 'none'));
-  lines.push('usage  ' + result.usage.files + ' files, ' + result.usage.bytes + ' of ' + result.limits.maxBytes + ' bytes, ~' + result.usage.estimatedTokensApprox + ' tokens (approx)  partial ' + result.partial);
-  if (result.aliases.length) lines.push('aliases in use  ' + result.aliases.join(', '));
-  for (const p of result.plan) lines.push('plan [' + p.status + ']  ' + (p.cmd ? p.cmd + '  - ' + p.reason : p.reason));
-  const omittedTotal = Object.values(result.omitted).reduce((a, b) => a + b, 0);
+  lines.push(...row('tests found by the selector  ', [result.tests.length ? result.tests.join(', ') : 'none']));
+  lines.push(...row('usage  ', [result.usage.files + ' files, ' + result.usage.bytes + ' of ' + result.limits.maxBytes + ' bytes, ~' + result.usage.estimatedTokensApprox + ' tokens (approx)', 'partial ' + result.partial]));
+  if (result.aliases.length) lines.push(...row('aliases in use  ', [result.aliases.join(', ')]));
+  for (const p of result.plan) lines.push(...row('plan [' + p.status + ']  ', p.cmd ? [p.cmd, '- ' + p.reason] : [p.reason]));
   lines.push('');
-  lines.push('omitted  ' + (omittedTotal ? JSON.stringify(result.omitted) : 'nothing') + (result.partialReasons.length ? '  (' + result.partialReasons.join(', ') + ')' : ''));
-  lines.push('scan  ' + result.stats.files + ' files indexed, ' + result.stats.itemsRanked + ' candidates ranked, ' + result.stats.edgesConsidered + ' import edges considered' + (result.stats.stopped ? ', scan stopped: ' + result.stats.stopped : ''));
+  lines.push(...row('omitted  ', [omittedText(result.omitted), result.partialReasons.length ? '(' + result.partialReasons.join(', ') + ')' : '']));
+  lines.push(...row('scan  ', [result.stats.files + ' files indexed, ' + result.stats.itemsRanked + ' candidates ranked, ' + result.stats.edgesConsidered + ' import edges considered' + (result.stats.stopped ? ', scan stopped: ' + result.stats.stopped : '')]));
   lines.push('');
-  lines.push('test command (manual advice, not a plugin finding)  ' + manualTestCommand);
-  lines.push('');
+  lines.push(...row('test command (manual advice)  ', [manualTestCommand]));
   return lines.join('\n');
 }
 
@@ -308,25 +346,72 @@ export function verifyCompare(result, spec) {
 }
 
 const cell = (s) => String(s ?? '-');
-// Render rows with column widths computed from the cells, so a long cell never bleeds into
-// the next column.
-function table(rows) {
-  const widths = [];
-  for (const r of rows) r.forEach((c, i) => { widths[i] = Math.max(widths[i] ?? 0, cell(c).length); });
-  return rows.map((r) => r.map((c, i) => (i === r.length - 1 ? cell(c) : cell(c).padEnd(widths[i] + 2))).join('').replace(/\s+$/, ''));
+// Wrap a table cell at column boundaries (`  `), then at words, then hard at the cap. A cell
+// keeps its text in order; nothing is dropped to make it fit.
+function wrapCell(text, cap) {
+  const out = [];
+  let cur = '';
+  const flush = () => { if (cur.length) { out.push(cur); cur = ''; } };
+  for (const seg of String(text).split('  ').filter((s) => s.length)) {
+    if (cur.length && cur.length + 2 + seg.length <= cap) { cur += '  ' + seg; continue; }
+    flush();
+    if (seg.length <= cap) { cur = seg; continue; }
+    for (const w of seg.split(' ')) {
+      if (!cur.length) cur = w;
+      else if (cur.length + 1 + w.length <= cap) cur += ' ' + w;
+      else { out.push(cur); cur = w; }
+    }
+  }
+  flush();
+  if (!out.length) out.push('');
+  return out.flatMap((l) => (l.length <= cap ? [l] : (l.match(new RegExp('.{1,' + cap + '}', 'g')) ?? [''])));
+}
+
+// Render a table inside TRANSCRIPT_WIDTH columns. Column widths come from the cells; when the
+// natural widths do not fit, the data columns shrink evenly and cells wrap instead of bleeding.
+function table(rows, width = TRANSCRIPT_WIDTH) {
+  const ncol = Math.max(...rows.map((r) => r.length));
+  const pad = rows.map((r) => r.map((c) => cell(c)));
+  const natural = [];
+  for (let i = 0; i < ncol; i++) natural[i] = Math.max(...pad.map((r) => (r[i] ?? '').length));
+  const labelW = natural[0] + 2;
+  const room = width - labelW - 2 * (ncol - 2);
+  const caps = natural.slice(1);
+  // Only when the natural widths do not fit: shrink the currently widest column by one until
+  // they do, so a column that fits is never squeezed and every column shrinks evenly.
+  while (caps.reduce((a, b) => a + b, 0) > room) {
+    const widest = Math.max(...caps);
+    if (widest <= 8) break;
+    caps[caps.indexOf(widest)] = widest - 1;
+  }
+  const wrapped = pad.map((r) => r.map((c, i) => (i === 0 ? [c] : wrapCell(c, caps[i - 1]))));
+  const out = [];
+  for (const r of wrapped) {
+    const height = Math.max(...r.map((c) => c.length));
+    for (let li = 0; li < height; li++) {
+      let line = '';
+      r.forEach((c, i) => {
+        const t = c[li] ?? '';
+        line += i === r.length - 1 ? t : t.padEnd(i === 0 ? labelW : caps[i - 1] + 2);
+      });
+      out.push(line.replace(/\s+$/, ''));
+    }
+  }
+  return out;
 }
 
 export function renderCompare(result) {
   const b = result.before; const a = result.after;
   const lines = [];
   const defCell = (r) => (r.definition ? r.definition.path + ':' + r.definition.startLine + '-' + r.definition.endLine + '  ' + r.definition.kind : 'none');
-  const callerCell = (r) => { const c = r.evidence.find((e) => e.kind === 'caller'); return c ? c.path + ':' + c.ranges[0].startLine + '  via alias ' + c.alias : 'none'; };
+  const callerCell = (r) => { const c = r.evidence.find((e) => e.kind === 'caller'); return c ? c.path + ':' + c.ranges[0].startLine + '  (alias ' + c.alias + ')' : 'none'; };
   const importerCell = (r) => { const i = r.evidence.find((e) => e.kind === 'importer'); return i ? i.path + ':' + i.ranges[0].startLine : 'none'; };
   const decoyCell = (r) => (r.shadowed.length ? r.shadowed.map((s) => s.path + ':' + s.line).join(', ') : 'none');
   lines.push('workbench_context  before/after reroute  symbol ' + result.symbol + '  anchor ' + result.anchor);
   lines.push('budget  up to ' + result.limits.maxFiles + ' files / ' + result.limits.maxBytes + ' bytes (identical request both times)');
-  lines.push('edit    ' + result.reroute.file + '  ' + result.reroute.shown);
-  const omittedCell = (r) => Object.entries(r.omitted).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ') || 'nothing';
+  const shownParts = result.reroute.shown.split('->').map((s) => s.trim());
+  lines.push(...row('edit    ', [result.reroute.file, shownParts[0], '->  ' + (shownParts[1] ?? '')]));
+  const omittedCell = (r) => omittedText(r.omitted);
   lines.push('');
   lines.push(...table([
     ['', 'before', 'after (rerouted)'],
@@ -435,7 +520,7 @@ async function main() {
       for (const f of failures) console.log('  x ' + f);
       return 1;
     }
-    console.log('compare passed: one import changed the definition, the call site stayed put, and the behavior flipped.');
+    console.log('compare passed: the definition and the behavior flipped, the call site stayed put.');
     if (result.behavior.before.skipped) console.log('note: ' + result.behavior.before.skipped + ' - the selection assertions passed, the behavior check did not run');
     return 0;
   }
@@ -450,8 +535,8 @@ async function main() {
     for (const f of failures) console.log('  x ' + f);
     return 1;
   }
-  console.log('self-check passed: the expected answer is asserted in scripts/demo.mjs, independently of the selector scores.');
-  console.log('example  ' + example.fragment + '   manual test command  ' + example.manualTestCommand);
+  console.log('self-check passed: the answer is asserted in scripts/demo.mjs, not read from the result.');
+  console.log('example  ' + example.fragment);
   return 0;
 }
 

@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderBenchTable } from '../scripts/bench-table.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readme = () => readFileSync(join(ROOT, 'README.md'), 'utf8');
@@ -38,11 +39,14 @@ const grep = (symbol, dir) => {
   return out.join('\n');
 };
 
+const benchReport = () => JSON.parse(readFileSync(join(ROOT, 'bench', 'results', 'offline.json'), 'utf8'));
+
 const GENERATORS = {
   'checkout-demo': () => demo(),
   'checkout-compare': () => demo('--compare'),
   'subscriptions-demo': () => demo('--example', 'subscriptions'),
   'checkout-grep': () => grep('canOrder', 'examples/checkout'),
+  'bench-table': () => renderBenchTable(benchReport()),
 };
 
 test('README: every checked excerpt is marked, and every marker has a generator', () => {
@@ -71,6 +75,26 @@ test('README: the grep excerpt really misses the call site, which is the point o
   assert.ok(!block_.includes('app/checkout.js:4'), 'a text search for the symbol cannot show the call on line 4 under the alias permitted');
   assert.equal(block_.split('\n').length, 10, 'ten matching lines across six files');
   assert.equal(new Set(block_.split('\n').map((l) => l.split(':')[0])).size, 6, 'six files');
+});
+
+test('README: every transcript excerpt fits the terminal width the demo generates for', async () => {
+  const { TRANSCRIPT_WIDTH } = await import('../scripts/demo.mjs');
+  for (const name of ['checkout-demo', 'checkout-compare', 'subscriptions-demo']) {
+    for (const line of block(name).split('\n')) assert.ok(line.length <= TRANSCRIPT_WIDTH, name + ' line is ' + line.length + ' columns: ' + line);
+  }
+});
+
+test('README: the benchmark block reports the committed gates and the shipped selector', () => {
+  const text = block('bench-table');
+  const report = benchReport();
+  assert.ok(report.allPass, 'the committed offline report must be all-pass to be shown on the front page');
+  const g = report.gates;
+  assert.ok(text.includes('gold ' + g.gold.pass + '/' + g.gold.total), text);
+  assert.ok(text.includes('broken ' + g.broken.pass + '/' + g.broken.total), text);
+  assert.ok(text.includes('unseen ' + g.unseen.pass + '/' + g.unseen.total), text);
+  assert.ok(text.includes('caps ' + g.caps.pass + '/' + g.caps.total), text);
+  assert.ok(/workbench_context \(shipped\)\s+1\.000\s+0\.000/.test(text), 'the shipped row must be the measured default selector: ' + text);
+  assert.ok(text.includes('simulated scan, everything'), 'the legacy rows must stay labelled as a simulation');
 });
 
 test('README: the DSH request example is valid JSON with only fields the tool accepts', () => {
