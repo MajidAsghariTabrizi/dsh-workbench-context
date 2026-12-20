@@ -50,11 +50,9 @@ const yaml = [
   '- id: session-title-llm',
   '  disabled: true',
 ];
-// --plugin-name <name>: mount the plugin ONLY through this overlay (no bundle registration), which is how the
-// live paired benchmark adds the treatment arm without modifying the host profile under test.
-const pIdx = process.argv.indexOf('--plugin-name');
-if (pIdx > 0) yaml.push(...['- insert:', '  - id: dsh-workbench-context', '    name: ' + process.argv[pIdx + 1], '    inject:', '    - tools', '    - fs']);
-const overlayText = yaml
+// The plugin is mounted only through the profile's registered bundle (the documented install path):
+// a patch row naming a path or a .tgz composes into --dump-config but the loader cannot resolve it.
+const overlayText = yaml;
 writeFileSync(overlay, overlayText.join('\n') + '\n');
 mkdirSync(outDir, { recursive: true });
 
