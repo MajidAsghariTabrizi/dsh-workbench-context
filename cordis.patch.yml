@@ -1,0 +1,15 @@
+# Bundle patch: inserts the plugin once. Safe to apply on top of any profile that provides
+# the `tools` and `fs` services (dsh-base). Config values are the documented defaults.
+- insert:
+    - id: dsh-workbench
+      name: dsh-workbench
+      inject:
+        - tools
+        - fs
+      config:
+        enabled: true
+        useLsp: true
+        maxFiles: 8
+        maxBytes: 6000
+        maxElapsedMs: 4000
+        timeoutMs: 20000
