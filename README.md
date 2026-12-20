@@ -16,9 +16,9 @@ Install it into a profile to try it; remove it with two commands.
 ## Why
 
 The measured need: a developer changes a symbol and the model needs the definition, the affected callers, the
-relevant tests and a verification plan **within a strict context budget**. The legacy Workbench v5 selector spent
-its budget in traversal order *before* ranking, so under a small cap it returned distractors and lost the
-definition. This plugin ranks first and budgets after. Same synthetic workspaces, same limits, oracle recorded by
+relevant tests and a verification plan **within a strict context budget**. The legacy Workbench v5 navigation paths (£index£, £lsp£, £dependencies£) spent
+their file budget in traversal order *before* any ranking, so under a small cap they returned distractors and lost
+the definition (its £select£ op already ranked first; this plugin generalises that order to the whole path). This plugin ranks first and budgets after. Same synthetic workspaces, same limits, oracle recorded by
 the generator — not by the selector (offline benchmark, 30 planted targets, deterministic):
 
 | Selector | recall of required files | distractors disclosed per query | files | bytes |
