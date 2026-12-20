@@ -30,6 +30,26 @@ test('FAILING FIRST: a traversal-order selector with a one-file cap returns the 
   assert.equal(paths(r)[0], OWNER, 'the definition is the top-ranked evidence');
 });
 
+test('REGRESSION: an import statement is not a use; the reason cites the calling line, not the binding line', async () => {
+  const tree = {
+    'src/policy.js': 'export function canOrder(cart) {\n  return cart.items.length > 0\n}\n',
+    'src/unused.js': 'import { canOrder } from "./policy.js"\nexport const label = "canOrder"\n',
+    'src/used.js': 'import { canOrder as permitted } from "./policy.js"\n\nexport function run(cart) {\n  return permitted(cart)\n}\n',
+  };
+  const index = await buildIndex(memFs(tree), '', {}, {});
+  const r = selectContext(index, { anchor: 'src/used.js', symbol: 'canOrder' }, {});
+  assert.equal(r.ok, true);
+  assert.equal(r.definition.path, 'src/policy.js');
+  const got = r.evidence.map((e) => e.path);
+  assert.ok(!got.includes('src/unused.js'), 'a file that only imports the name is not a caller: ' + JSON.stringify(got));
+  const caller = r.evidence.find((e) => e.path === 'src/used.js');
+  assert.ok(caller, 'the alias use is a caller');
+  assert.equal(caller.kind, 'caller');
+  assert.equal(caller.alias, 'permitted');
+  assert.match(caller.reason, /uses it at line 4$/, 'the reason must cite the call line: ' + caller.reason);
+  assert.ok(caller.ranges.some((x) => x.startLine <= 4 && x.endLine >= 4), 'the excerpt covers the call line: ' + JSON.stringify(caller.ranges));
+});
+
 test('normal budget: definition, alias caller, barrel importer and tests; distractors excluded; shadows declared', async () => {
   const index = await indexed();
   const r = selectContext(index, { anchor: 'packages/beta/src/checkout.ts', symbol: 'canOrder', intent: 'change' }, {});
