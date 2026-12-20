@@ -7,26 +7,26 @@ from `@deepseek-ai/dsh-base`).
 ## 0. Get the tarball
 
 ```sh
-npm pack --pack-destination dist          # -> dist/dsh-workbench-0.1.0.tgz
+npm pack --pack-destination dist          # -> dist/dsh-workbench-context-0.1.0.tgz
 ```
 Observed on the development machine: packing is deterministic — two consecutive packs of the same commit
-produced the same SHA-256. Record the hash of the tarball you built (`Get-FileHash dist/dsh-workbench-0.1.0.tgz`);
+produced the same SHA-256. Record the hash of the tarball you built (`Get-FileHash dist/dsh-workbench-context-0.1.0.tgz`);
 the pull request records the hash of the exact tarball that passed the lifecycle and end-to-end tests.
 
 ## 1. Install into the profile
 
 ```sh
-dsh plugin --profile headless add ./dist/dsh-workbench-0.1.0.tgz
+dsh plugin --profile headless add ./dist/dsh-workbench-context-0.1.0.tgz
 ```
-Expected: pnpm output ending with `+ dsh-workbench 0.1.0` (359 ms observed). This command only forwards to pnpm; it
+Expected: pnpm output ending with `+ dsh-workbench-context 0.1.0` (359 ms observed). This command only forwards to pnpm; it
 does **not** register the bundle.
 
 ## 2. Register the bundle
 
-Edit `$DSH_HOME/profiles/headless/package.json` and append `"dsh-workbench"` to `dsh.profile.bundles`:
+Edit `$DSH_HOME/profiles/headless/package.json` and append `"dsh-workbench-context"` to `dsh.profile.bundles`:
 
 ```json
-{ "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-headless", "dsh-workbench"] } } }
+{ "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-headless", "dsh-workbench-context"] } } }
 ```
 ⚠️ On Windows PowerShell 5.1, `Set-Content -Encoding utf8` writes a BOM and the host fails with
 `SyntaxError: Unexpected token`. Save the file as UTF-8 **without** BOM (VS Code "UTF-8", or
@@ -35,14 +35,14 @@ Edit `$DSH_HOME/profiles/headless/package.json` and append `"dsh-workbench"` to 
 ## 3. Verify the composed profile
 
 ```sh
-dsh --profile headless --dump-config | Select-String -Context 0,9 '== dsh-workbench'   # PowerShell
+dsh --profile headless --dump-config | Select-String -Context 0,9 '== dsh-workbench-context'   # PowerShell
 ```
 Expected (observed):
 
 ```yaml
-# == dsh-workbench
-- id: dsh-workbench
-  name: dsh-workbench
+# == dsh-workbench-context
+- id: dsh-workbench-context
+  name: dsh-workbench-context
   inject:
     - tools
     - fs
@@ -68,11 +68,11 @@ Expected: `"pass":true` with 11 checks, including the real tool result (definiti
 ## 5. Remove
 
 ```sh
-dsh plugin --profile headless remove dsh-workbench
-# then delete the "dsh-workbench" entry from dsh.profile.bundles (same file as step 2)
-dsh --profile headless --dump-config | Select-String 'id: dsh-workbench'    # -> no output
+dsh plugin --profile headless remove dsh-workbench-context
+# then delete the "dsh-workbench-context" entry from dsh.profile.bundles (same file as step 2)
+dsh --profile headless --dump-config | Select-String 'id: dsh-workbench-context'    # -> no output
 ```
-Observed: the plugin row disappears from the composed profile; `node_modules/dsh-workbench` is gone; the home
+Observed: the plugin row disappears from the composed profile; `node_modules/dsh-workbench-context` is gone; the home
 directory and the global npm root are byte-identical before and after (5 sentinel hashes).
 
 ## Automated version of this walkthrough

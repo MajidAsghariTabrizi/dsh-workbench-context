@@ -2,7 +2,7 @@
 
 ## Scope
 
-`dsh-workbench` is a read-only context tool. It never writes files, never runs shell commands, never opens
+`dsh-workbench-context` is a read-only context tool. It never writes files, never runs shell commands, never opens
 network connections and never modifies provider configuration. Its verification "plan" is text; it is not executed
 by the plugin.
 

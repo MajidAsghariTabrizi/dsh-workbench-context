@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows
 ## [0.1.0] - 2026-12-20
 
 ### Added
-- One opt-in DSH plugin bundle, `dsh-workbench`, registering a single read-only tool, `workbench_context`:
+- One opt-in DSH plugin bundle, `dsh-workbench-context`, registering a single read-only tool, `workbench_context`:
   ranked definition, affected callers (including aliased cross-package imports through re-export barrels),
   covering tests, excluded same-name declarations and a short verification plan, inside a strict file and byte budget.
 - Pattern-based indexers for TypeScript/JavaScript, Python and Go; optional semantic upgrade through the host

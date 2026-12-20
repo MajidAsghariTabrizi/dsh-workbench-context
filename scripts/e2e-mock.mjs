@@ -1,4 +1,4 @@
-// Spend-free end-to-end: the real dsh CLI boots the isolated profile (with dsh-workbench
+// Spend-free end-to-end: the real dsh CLI boots the isolated profile (with dsh-workbench-context
 // installed from the tarball), a scripted mock LLM server asks for workbench_context, the real
 // agent loop + ToolRuntime execute it against a real on-disk workspace through ctx.fs.
 // Usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out <evidence-dir>]
@@ -49,8 +49,13 @@ const yaml = [
   '      - id: mock-model',
   '- id: session-title-llm',
   '  disabled: true',
-].join('\n');
-writeFileSync(overlay, yaml + '\n');
+];
+// --plugin-name <name>: mount the plugin ONLY through this overlay (no bundle registration), which is how the
+// live paired benchmark adds the treatment arm without modifying the host profile under test.
+const pIdx = process.argv.indexOf('--plugin-name');
+if (pIdx > 0) yaml.push(...['- insert:', '  - id: dsh-workbench-context', '    name: ' + process.argv[pIdx + 1], '    inject:', '    - tools', '    - fs']);
+const overlayText = yaml
+writeFileSync(overlay, overlayText.join('\n') + '\n');
 mkdirSync(outDir, { recursive: true });
 
 // Async spawn: the mock server lives in THIS process and can only serve while the event loop runs.

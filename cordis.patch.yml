@@ -1,8 +1,8 @@
 # Bundle patch: inserts the plugin once. Safe to apply on top of any profile that provides
 # the `tools` and `fs` services (dsh-base). Config values are the documented defaults.
 - insert:
-    - id: dsh-workbench
-      name: dsh-workbench
+    - id: dsh-workbench-context
+      name: dsh-workbench-context
       inject:
         - tools
         - fs

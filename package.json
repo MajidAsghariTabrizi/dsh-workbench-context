@@ -1,5 +1,5 @@
 {
-  "name": "dsh-workbench",
+  "name": "dsh-workbench-context",
   "version": "0.1.0",
   "description": "Opt-in DeepSeek Harness plugin: bounded, ranked code context and impact analysis (workbench_context) for large workspaces.",
   "type": "module",

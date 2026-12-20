@@ -32,8 +32,8 @@ test('package: module metadata matches what the host contract needs', () => {
 
 test('package: the bundle patch inserts the plugin once with the documented defaults', () => {
   const y = readFileSync(join(repo, 'cordis.patch.yml'), 'utf8');
-  assert.equal((y.match(/- id: dsh-workbench/g) || []).length, 1);
-  assert.match(y, /- insert:\s*\n\s*- id: dsh-workbench\s*\n\s*name: dsh-workbench\s*\n\s*inject:\s*\n\s*- tools\s*\n\s*- fs/);
+  assert.equal((y.match(/- id: dsh-workbench-context/g) || []).length, 1);
+  assert.match(y, /- insert:\s*\n\s*- id: dsh-workbench-context\s*\n\s*name: dsh-workbench-context\s*\n\s*inject:\s*\n\s*- tools\s*\n\s*- fs/);
   for (const k of ['enabled', 'useLsp', 'maxFiles', 'maxBytes', 'maxElapsedMs', 'timeoutMs']) assert.ok(y.includes(k + ':'), 'config key ' + k);
 });
 

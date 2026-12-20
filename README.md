@@ -1,4 +1,4 @@
-# dsh-workbench
+# dsh-workbench-context
 
 **An opt-in plugin for [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) that gives a model the right code context for a symbol change — the ranked definition, the callers that will break (including aliased cross-package imports through re-export barrels), the tests that cover it, the same-name declarations it must *not* confuse it with, and a verification plan — inside a strict file and byte budget.**
 
@@ -7,7 +7,7 @@ Install it into a profile to try it; remove it with two commands.
 
 | | |
 |---|---|
-| Package | `dsh-workbench` 0.1.0 (MIT) · ESM · Node ≥ 22 |
+| Package | `dsh-workbench-context` 0.1.0 (MIT) · ESM · Node ≥ 22 |
 | Tool | `workbench_context` — read-only, concurrency-safe, ~20 s timeout |
 | Host contract | VERIFIED on DSH 0.1.0-rc.7 and 0.3.0-rc.4 (£engines.dsh£ lists exactly these) — see [Compatibility](docs/compatibility.md) |
 | Languages | TypeScript/JavaScript · Python · Go |
@@ -35,14 +35,14 @@ Packaged as a tarball (no npm publish yet). Full walkthrough with expected outpu
 
 ```sh
 # 1. install into a profile (forwards to pnpm in the profile directory)
-dsh plugin --profile headless add ./dsh-workbench-0.1.0.tgz
-# 2. register the bundle: add "dsh-workbench" to dsh.profile.bundles in
+dsh plugin --profile headless add ./dsh-workbench-context-0.1.0.tgz
+# 2. register the bundle: add "dsh-workbench-context" to dsh.profile.bundles in
 #    `$DSH_HOME/profiles/headless/package.json`  (one line; this step is not done by the CLI)
 # 3. verify the composed profile lists it with its config
-dsh --profile headless --dump-config | grep -A8 '== dsh-workbench'
+dsh --profile headless --dump-config | grep -A8 '== dsh-workbench-context'
 ```
 
-Uninstall: `dsh plugin --profile headless remove dsh-workbench` and delete the `"dsh-workbench"` entry from the
+Uninstall: `dsh plugin --profile headless remove dsh-workbench-context` and delete the `"dsh-workbench-context"` entry from the
 same `bundles` list. Nothing else is touched: no global packages, no settings, no credentials.
 
 ## The tool
