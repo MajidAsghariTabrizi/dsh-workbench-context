@@ -173,3 +173,33 @@ test('semantic upgrade: LSP definition and references outrank static evidence an
   const ref = r.evidence.find((e) => e.path === 'packages/gamma/src/other.test.ts');
   assert.equal(ref.provenance, 'lsp'); assert.equal(ref.kind, 'test');
 });
+
+test('python: relative, package-relative and dotted imports resolve to files, and a package re-export is followed', async () => {
+  const tree = {
+    'app/use.py': 'from svc import can_access as permitted\n\ndef run(x):\n    return permitted(x)\n',
+    'svc/__init__.py': 'from .policy import can_access\n',
+    'svc/policy.py': 'def can_access(x):\n    return x is not None\n',
+    'svc/test_policy.py': 'from .policy import can_access\n\ndef test_it():\n    assert can_access(1)\n',
+    'svc/deep.py': 'from ..arch.policy import can_access\n',
+    'svc/dotted.py': 'import svc.policy\nfrom svc.policy import can_access\n',
+    'arch/policy.py': 'def can_access(x):\n    return True\n',
+  };
+  const index = await buildIndex(memFs(tree), '', {}, { anchor: 'app/use.py' });
+  assert.equal(index.importsOf.get('app/use.py')[0].target, 'svc/__init__.py', 'from svc resolves to the package __init__');
+  assert.equal(index.importsOf.get('svc/__init__.py')[0].target, 'svc/policy.py', 'from .policy resolves to a sibling module');
+  assert.equal(index.importsOf.get('svc/deep.py')[0].target, 'arch/policy.py', 'from ..arch.policy resolves above the package');
+  assert.equal(index.importsOf.get('svc/deep.py')[0].reexport, false, 'a direct import in a plain module is not a re-export');
+  const dotted = index.importsOf.get('svc/dotted.py').map((e) => e.target);
+  assert.deepEqual(dotted, ['svc/policy.py', 'svc/policy.py'], 'dotted absolute imports resolve through the package path');
+  assert.deepEqual(index.unresolved, [], 'no import in this tree is left unresolved');
+  const r = selectContext(index, { anchor: 'app/use.py', symbol: 'can_access', limits: { maxFiles: 4, maxBytes: 4000 } });
+  assert.equal(r.ok, true);
+  assert.equal(r.definition.path, 'svc/policy.py');
+  const caller = r.evidence.find((e) => e.kind === 'caller');
+  assert.equal(caller.path, 'app/use.py');
+  assert.equal(caller.alias, 'permitted');
+  assert.ok(r.evidence.some((e) => e.kind === 'importer' && e.path === 'svc/__init__.py'), 'the package __init__ is reported as a re-exporting importer');
+  assert.ok(r.shadowed.some((s) => s.path === 'arch/policy.py'));
+  assert.ok(!r.evidence.some((e) => e.path === 'arch/policy.py'));
+  assert.ok(r.tests.includes('svc/test_policy.py'));
+});

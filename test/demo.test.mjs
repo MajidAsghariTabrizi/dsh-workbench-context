@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cp, mkdtemp, rename, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXAMPLE_ROOT, MANUAL_TEST_COMMAND, makeExampleFs, renderDemo, runDemo, verifyDemo } from '../scripts/demo.mjs';
+import { EXAMPLE_ROOT, MANUAL_TEST_COMMAND, PY_EXAMPLE_ROOT, makeExampleFs, renderDemo, runDemo, verifyDemo, verifyCompare } from '../scripts/demo.mjs';
 
 const REPO = resolve(fileURLToPath(import.meta.url), '..', '..');
 const DEMO = join(REPO, 'scripts', 'demo.mjs');
@@ -99,10 +99,98 @@ test('demo: unknown arguments fail loudly instead of guessing', () => {
 test('demo: --help prints usage and exits 0', () => {
   const run = runCli(['--help'], REPO);
   assert.equal(run.status, 0);
-  assert.ok(run.stdout.includes('node scripts/demo.mjs [--json] [--root <dir>]'), run.stdout);
+  assert.ok(run.stdout.includes('node scripts/demo.mjs [--json] [--compare] [--example checkout|subscriptions] [--root <dir>]'), run.stdout);
+  assert.ok(run.stdout.includes('--root runs against a copy of the example'), run.stdout);
 });
 
 test('demo: the example test command it prints really passes', () => {
   const out = execFileSync(process.execPath, ['--test', 'examples/checkout/test/checkout.test.js'], { cwd: REPO, encoding: 'utf8', env: childEnv() });
   assert.ok(/pass 3/.test(out), out);
+});
+
+test('demo: --compare reroutes one import, keeps the call site, and flips the behavior check', async () => {
+  const before = await readFile(join(EXAMPLE_ROOT, 'shop', 'index.js'), 'utf8');
+  const run = runCli(['--compare', '--json'], REPO);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const j = JSON.parse(run.stdout);
+  assert.equal(j.ok, true, JSON.stringify(j.failures));
+  assert.equal(j.result.before.definition.path, 'shop/policy.js');
+  assert.equal(j.result.after.definition.path, 'archive/policy.js');
+  const caller = (r) => r.evidence.find((e) => e.kind === 'caller');
+  assert.equal(caller(j.result.before).alias, 'permitted');
+  assert.equal(caller(j.result.after).alias, 'permitted');
+  assert.match(caller(j.result.before).reason, /uses it at line 4$/);
+  assert.match(caller(j.result.after).reason, /uses it at line 4$/);
+  assert.deepEqual(j.result.after.tests, [], 'the unit test still imports the old rule directly, so it is no longer a test of the reached definition');
+  assert.deepEqual(j.result.after.shadowed.map((s) => s.path), ['shop/policy.js']);
+  assert.equal(j.result.behavior.before.exit, 0);
+  assert.notEqual(j.result.behavior.after.exit, 0);
+  assert.ok(j.result.behavior.after.failing.includes('blocks a cart that has not been paid for'), JSON.stringify(j.result.behavior.after));
+  assert.equal(await readFile(join(EXAMPLE_ROOT, 'shop', 'index.js'), 'utf8'), before, '--compare must not edit the repository');
+});
+
+test('demo: --compare exits nonzero when the rerouted definition does not move', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wb-compare-broken-'));
+  try {
+    await cp(EXAMPLE_ROOT, dir, { recursive: true });
+    await rename(join(dir, 'archive', 'policy.js'), join(dir, 'archive', 'policy.moved.js'));
+    const run = runCli(['--compare', '--root', dir], REPO);
+    assert.equal(run.status, 1, 'expected exit 1, got ' + run.status + '\n' + run.stdout + run.stderr);
+    assert.ok(run.stdout.includes('COMPARE FAILED'), run.stdout);
+    assert.ok(run.stdout.includes('after: definition must move to archive/policy.js'), run.stdout);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('demo: verifyCompare rejects a claimed flip that did not happen', async () => {
+  const run = runCli(['--compare', '--json'], REPO);
+  const j = JSON.parse(run.stdout);
+  const same = { ...j.result, after: j.result.before, behavior: { before: j.result.behavior.before, after: j.result.behavior.before } };
+  const failures = verifyCompare(same, { beforeDef: 'shop/policy.js', afterDef: 'archive/policy.js', caller: 'app/checkout.js', callLine: 4, beforeTests: 1, afterTests: 0, limits: j.result.limits, behaviorFailing: 'blocks a cart that has not been paid for' });
+  assert.ok(failures.some((m) => m.includes('after: definition must move')), failures.join('\n'));
+  assert.ok(failures.some((m) => m.includes('the rerouted copy must FAIL')), failures.join('\n'));
+});
+
+test('demo: the Python example answers the same question through a package re-export', async () => {
+  const run = runCli(['--example', 'subscriptions', '--json'], REPO);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const j = JSON.parse(run.stdout);
+  assert.equal(j.ok, true, JSON.stringify(j.failures));
+  assert.equal(j.result.definition.path, 'subscriptions/policy.py');
+  assert.equal(j.result.definition.kind, 'python-def');
+  const caller = j.result.evidence.find((e) => e.kind === 'caller');
+  assert.equal(caller.path, 'app/access.py');
+  assert.equal(caller.alias, 'permitted');
+  assert.match(caller.reason, /uses it at line 5$/);
+  assert.ok(j.result.evidence.some((e) => e.kind === 'importer' && e.path === 'subscriptions/__init__.py'));
+  assert.deepEqual(j.result.shadowed.map((s) => s.path).sort(), ['archive/policy.py', 'subscriptions/legacy.py']);
+  assert.ok(j.result.evidence.every((e) => !e.path.startsWith('archive/')));
+});
+
+test('demo: the Python example --compare reroutes the package import and flips behavior when an interpreter exists', async () => {
+  const run = runCli(['--example', 'subscriptions', '--compare', '--json'], REPO);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const j = JSON.parse(run.stdout);
+  assert.equal(j.ok, true, JSON.stringify(j.failures));
+  assert.equal(j.result.after.definition.path, 'subscriptions/legacy.py');
+  assert.deepEqual(j.result.after.shadowed.map((s) => s.path).sort(), ['archive/policy.py', 'subscriptions/policy.py']);
+  if (!j.result.behavior.before.skipped) {
+    assert.equal(j.result.behavior.before.exit, 0);
+    assert.notEqual(j.result.behavior.after.exit, 0);
+    assert.ok(j.result.behavior.after.failing.includes('test_denies_a_subscription_that_has_not_been_paid_for'), JSON.stringify(j.result.behavior.after));
+  }
+});
+
+test('demo: an unknown example name fails loudly instead of falling back', () => {
+  const run = runCli(['--example', 'nope'], REPO);
+  assert.equal(run.status, 2);
+  assert.ok(run.stderr.includes('unknown example: nope'), run.stderr);
+  assert.ok(run.stderr.includes('choose checkout or subscriptions'), run.stderr);
+});
+
+test('demo: the Python example is a real workspace and its own test passes where python exists', async () => {
+  assert.ok(PY_EXAMPLE_ROOT.endsWith('subscriptions'));
+  const run = runCli(['--example', 'subscriptions', '--compare', '--json'], REPO);
+  const j = JSON.parse(run.stdout);
+  if (j.result.behavior.before.skipped) return; // no interpreter on this machine: the run said so
+  assert.match(j.result.behavior.before.output, /ok: access\(\) behavior as expected/);
 });

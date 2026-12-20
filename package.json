@@ -22,6 +22,14 @@
   ],
   "license": "MIT",
   "author": "Majid Asghari Tabrizi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MajidAsghariTabrizi/dsh-workbench-context.git"
+  },
+  "homepage": "https://github.com/MajidAsghariTabrizi/dsh-workbench-context#readme",
+  "bugs": {
+    "url": "https://github.com/MajidAsghariTabrizi/dsh-workbench-context/issues"
+  },
   "engines": {
     "node": ">=22",
     "dsh": "0.1.0-rc.7 || 0.3.0-rc.4"
@@ -29,6 +37,8 @@
   "packageManager": "pnpm@12.6.0",
   "scripts": {
     "test": "node --test \"test/*.test.mjs\" \"examples/checkout/test/*.test.js\" \"examples/checkout/shop/*.test.js\"",
+    "demo": "node scripts/demo.mjs",
+    "demo:compare": "node scripts/demo.mjs --compare",
     "bench:offline": "node bench/offline.mjs"
   },
   "peerDependencies": {

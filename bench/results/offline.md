@@ -11,4 +11,3 @@ Gates: gold 30/30 · broken 30/30 · unseen 12/12 · caps 150/150 → **PASS**
 Latency (ms): new p50/p95 = 0.024/0.043; legacy scan-all p50/p95 = 0.005/0.01
 
 Large workspace: {"files":1890,"dirs":305,"bytesRead":164005,"indexMs":23.6,"selectMs":4.51,"edgesConsidered":1503,"itemsRanked":1504,"evidenceFiles":8,"bytes":903,"partial":true,"heapDeltaMB":5.1,"definitionOk":true}
-

@@ -14,7 +14,7 @@ test('package: the tarball ships only allowlisted runtime and documentation file
   const [info] = JSON.parse(r.stdout);
   const files = info.files.map((f) => f.path);
   for (const f of ['package.json', 'lib/index.mjs', 'lib/tool.mjs', 'lib/selector.mjs', 'lib/indexer.mjs', 'lib/languages.mjs', 'lib/host-fs.mjs', 'lib/lsp.mjs', 'lib/render.mjs', 'cordis.patch.yml', 'LICENSE', 'README.md', 'CHANGELOG.md', 'SECURITY.md']) assert.ok(files.includes(f), 'ships ' + f);
-  for (const f of files) assert.ok(!/^(test|bench|scripts|node_modules|dist|docs\/bench)\//.test(f) && !/^(\.npmrc|pnpm-lock\.yaml|\.gitignore)$/.test(f), 'must not ship ' + f);
+  for (const f of files) assert.ok(!/^(test|bench|scripts|examples|node_modules|dist|docs\/bench)\//.test(f) && !/^(\.npmrc|pnpm-lock\.yaml|\.gitignore)$/.test(f), 'must not ship ' + f);
   for (const k of ['preinstall', 'install', 'postinstall', 'prepare', 'prepack', 'postpack', 'prepublish', 'prepublishOnly']) assert.equal(pkg.scripts?.[k], undefined, 'no lifecycle script ' + k);
   assert.equal(info.entryCount, files.length);
 });

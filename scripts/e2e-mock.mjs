@@ -3,16 +3,26 @@
 // agent loop + ToolRuntime execute it against a real on-disk workspace through ctx.fs.
 // Usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out <evidence-dir>]
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, renameSync, rmSync, statSync } from 'node:fs';
 import { zstdDecompressSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { genTs } from '../bench/gen.mjs';
+import { homeProblems, timestamp } from './lib/e2e-guard.mjs';
 
 const dshHome = process.argv[2];
 // Validate the arguments before any path is built from them: a missing DSH_HOME must print usage, not crash.
 if (!dshHome || !existsSync(dshHome)) { console.error('usage: node scripts/e2e-mock.mjs <DSH_HOME> [--out dir] [--dsh-root <node_modules dir>]'); process.exit(2); }
+// Refuse a real home BEFORE anything is created or moved inside it: this helper clears session state.
+{
+  const problems = homeProblems(dshHome);
+  if (problems.length) {
+    console.error('refusing to run against ' + dshHome + ': ' + problems.join('; ') + '\n' +
+      'This script moves session state aside and creates files inside the DSH_HOME you pass. Pass a disposable isolated home (the one your pack/add rehearsal created), never your real ~/.dsh. Nothing was changed.');
+    process.exit(2);
+  }
+}
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : join(dshHome, 'e2e-evidence');
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..');
@@ -40,9 +50,12 @@ const req = createRequire(dshAnchor);
 const { startMockLlmServer } = await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-llm-mock-server')).href);
 const dshBin = join(dirname(dshAnchor), 'lib', 'bin.js');
 
-// The isolated home only: earlier runs leave session artifacts behind and a backend configured for
-// zstd refuses to open a root that still holds plain .jsonl files.
-rmSync(join(dshHome, 'sessions'), { recursive: true, force: true });
+// Earlier runs leave session artifacts behind and a backend configured for zstd refuses to open a
+// root that still holds plain .jsonl files. Move the directory aside instead of deleting it: the
+// isolated home may hold evidence, and nothing this script does should be irreversible.
+const sessionsDir = join(dshHome, 'sessions');
+let sessionsMovedTo = null;
+if (existsSync(sessionsDir)) { sessionsMovedTo = join(dshHome, 'sessions.bak-' + timestamp()); renameSync(sessionsDir, sessionsMovedTo); }
 const wsDir = join(dshHome, 'e2e-workspace');
 rmSync(wsDir, { recursive: true, force: true });
 const ws = genTs(101, 1);
@@ -113,7 +126,7 @@ const checks = {
   sessionLogFound: !!sessionFile,
 };
 const pass = Object.values(checks).every(Boolean);
-const evidence = { generatedAt: new Date().toISOString(), dshHome, workspace: wsDir, target: { symbol: target.symbol, anchor: target.anchor, owner: target.owner, ownerLine: target.ownerLine, callers: target.callers }, mockRequests: mock.requests?.length ?? null, mockEvents: events.map((e) => ({ attempt: e.attempt, kind: e.kind ?? e.type, behavior: e.behavior })), cli: { cmd: run.cmd, exit: run.status, wallMs, stdoutTail: run.stdout.slice(-300), stderrTail: run.stderr.slice(-600) }, sessionFile, toolCalls, toolResult: resultText, checks, pass };
+const evidence = { generatedAt: new Date().toISOString(), dshHome, sessionsMovedTo, workspace: wsDir, target: { symbol: target.symbol, anchor: target.anchor, owner: target.owner, ownerLine: target.ownerLine, callers: target.callers }, mockRequests: mock.requests?.length ?? null, mockEvents: events.map((e) => ({ attempt: e.attempt, kind: e.kind ?? e.type, behavior: e.behavior })), cli: { cmd: run.cmd, exit: run.status, wallMs, stdoutTail: run.stdout.slice(-300), stderrTail: run.stderr.slice(-600) }, sessionFile, toolCalls, toolResult: resultText, checks, pass };
 writeFileSync(join(outDir, 'e2e-mock.json'), JSON.stringify(evidence, null, 2));
 console.log(JSON.stringify({ pass, checks, wallMs, exit: run.status, sessionFile, events: evidence.mockEvents }));
 if (!pass) { console.log('--- stdout tail ---' + run.stdout.slice(-800) + '\n--- stderr tail ---' + run.stderr.slice(-1500) + '\n--- result head ---' + resultText.slice(0, 1200)); process.exitCode = 1; }

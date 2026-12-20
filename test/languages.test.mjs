@@ -78,6 +78,13 @@ test('test paths and language detection', () => {
   assert.deepEqual(['a/b.tsx', 'c.py', 'd.go', 'e.mjs', 'f.txt', 'g.pyi'].map(languageOf), ['ts', 'python', 'go', 'js', null, 'python']);
 });
 
+test('python: a package __init__ re-export is flagged, a plain module import is not', () => {
+  const pkg = analyze('svc/__init__.py', 'from .policy import can_access\n');
+  assert.equal(pkg.imports[0].reexport, true, 'a name imported in __init__.py is the package public surface');
+  const mod = analyze('svc/other.py', 'from .policy import can_access\n');
+  assert.equal(mod.imports[0].reexport, false, 'a plain module import is an implementation detail, not a re-export');
+});
+
 test('blockEnd is bounded on unterminated input', () => {
   const ls = ['function f() {', '  if (x) {', '    y();'];
   assert.equal(blockEnd(ls, 1, 'function'), 3);

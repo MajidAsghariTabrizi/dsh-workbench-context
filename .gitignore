@@ -5,6 +5,8 @@ dist/
 .DS_Store
 Thumbs.db
 coverage/
+__pycache__/
+*.pyc
 bench/out/
 bench/live/ledger/
 bench/live/results/

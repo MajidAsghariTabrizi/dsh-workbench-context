@@ -8,8 +8,10 @@ Node 22 or newer (tested on 22 and 24). Nothing needs to be built.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts    # or: npm install
-npm test                                           # 50 tests: test/ plus the example
+npm test                                           # unit, boundary, host-contract, packaging, both demos, README drift
 node scripts/demo.mjs                              # demo self-check (exit 0 = expected answer)
+node scripts/demo.mjs --compare                    # proof that the answer can change (exit 0 = as expected)
+node scripts/demo.mjs --example subscriptions      # the Python example
 node bench/offline.mjs                             # offline benchmark; read-only unless --write
 ```
 

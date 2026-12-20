@@ -31,6 +31,19 @@ jobs:
         run: npm test
       - name: Standalone demo self-check (real selector, example only)
         run: node scripts/demo.mjs
+      - name: Python interpreter for the second example
+        shell: bash
+        run: |
+          for c in python3 python; do
+            if command -v "$c" >/dev/null 2>&1 && "$c" --version >/dev/null 2>&1; then echo "python command: $c ($("$c" --version 2>&1))"; exit 0; fi
+          done
+          echo "no python interpreter on this runner: the Python example still runs, its behavior check is skipped with a notice"
+      - name: Proof that the answer can change (checkout, reroute + behavior flip)
+        run: node scripts/demo.mjs --compare
+      - name: Python example (package re-export) and its compare proof
+        run: |
+          node scripts/demo.mjs --example subscriptions
+          node scripts/demo.mjs --example subscriptions --compare
       - name: Offline benchmark gates (gold / broken / unseen / caps)
         run: node bench/offline.mjs
       - name: Pack must succeed and match the files allowlist

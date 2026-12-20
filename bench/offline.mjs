@@ -163,7 +163,7 @@ const writeResults = process.argv.includes('--write');
 if (writeResults) { mkdirSync(outDir, { recursive: true }); }
 if (writeResults) writeFileSync(outDir + '/offline.json', JSON.stringify(report, null, 2));
 const md = ['# Offline benchmark — ' + startedAt, '', 'Gates: ' + Object.entries(gates).map(([k, v]) => k + ' ' + v.pass + '/' + v.total).join(' · ') + ' → **' + (allPass ? 'PASS' : 'FAIL') + '**', '', '| Selector | recall (mean) | forbidden disclosed (mean) | files | bytes |', '|---|---|---|---|---|', ...Object.entries(lv.summary).map(([k, v]) => '| ' + k + ' | ' + v.recall + ' | ' + v.forbidden + ' | ' + v.files + ' | ' + v.bytes + ' |'), '', 'Latency (ms): new p50/p95 = ' + lv.latencyMs.newP50 + '/' + lv.latencyMs.newP95 + '; legacy scan-all p50/p95 = ' + lv.latencyMs.legacyScanAllP50 + '/' + lv.latencyMs.legacyScanAllP95, '', 'Large workspace: ' + JSON.stringify(large), ''].join('\n');
-if (writeResults) writeFileSync(outDir + '/offline.md', md + '\n');
+if (writeResults) writeFileSync(outDir + '/offline.md', md.replace(/\n+$/, '') + '\n');
 console.log(md);
 console.log(writeResults ? '\nresults written to ' + outDir + '/offline.{json,md}' : '\n(results not written: this run leaves the tree untouched. Pass --write to refresh ' + outDir + '/offline.{json,md})');
 if (!allPass) { console.log('FAILURES:', JSON.stringify({ gold: gold.perCase.filter((c) => !c.pass), broken: broken.filter((b) => !b.pass), unseen: unseen.perCase.filter((c) => !c.pass), caps: report.capFailures }, null, 1).slice(0, 6000)); process.exitCode = 1; }
