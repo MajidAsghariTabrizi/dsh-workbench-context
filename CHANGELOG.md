@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Runnable example in `examples/checkout` and a standalone demo (`node scripts/demo.mjs`) that runs the shipped
+  selector on it, asserts the expected answer independently of the selector's scores and fails when the answer changes.
+- CONTRIBUTING.md, issue and pull request templates. CI now runs `npm test`, the demo self-check, and a scan that fails
+  when a packed file carries a machine-specific path.
+
+### Fixed
+- A file that imported a symbol and mentioned it only inside a string literal was reported as a caller, and the reason
+  cited the import binding instead of the calling line. Uses are now real references, and the reason names the line.
+
+### Changed
+- The live benchmark protocol moved to `bench/live/PROTOCOL.md`; the bench tooling no longer names a local workspace.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
