@@ -40,9 +40,11 @@ export function runProcess(cmd, args, { cwd, env = process.env, timeoutMs = 600_
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// pnpm is a .cmd shim on Windows: it needs a shell. Args here never contain spaces or shell
-// metacharacters (profile dir, "remove dsh-workbench", "add --ignore-scripts <tgz>").
-export const pnpm = (args, cwd) => runProcess('pnpm', args, { cwd, env: childEnv(), timeoutMs: SETUP_TIMEOUT_MS, shell: true });
+// pnpm and npm are .cmd shims on Windows: they need a shell. One quoted command line is passed
+// (never an args array with shell:true, which Node 24 deprecates); the pieces here never contain
+// spaces or shell metacharacters (profile dir, "remove <bundle>", "add --ignore-scripts <tgz>").
+export const shellLine = (cmd, args) => [cmd, ...args].map((a) => (/^[A-Za-z0-9_@./:+-]+$/.test(a) ? a : `"${a.replace(/"/g, '""')}"`)).join(' ');
+export const pnpm = (args, cwd) => runProcess(shellLine('pnpm', args), [], { cwd, env: childEnv(), timeoutMs: SETUP_TIMEOUT_MS, shell: true });
 
 let pyCache = null;
 export async function detectPython(log = () => {}) {

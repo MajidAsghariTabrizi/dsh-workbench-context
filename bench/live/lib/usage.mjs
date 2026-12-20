@@ -37,7 +37,9 @@ export function sumRunUsage(records) {
   for (const r of records) { addUsage(main, r.usage); addUsage(compaction, r.compactionUsage); }
   const m = bucketTotals(main), c = bucketTotals(compaction);
   const buckets = Object.fromEntries(Object.keys(m.buckets).map((b) => [b, m.buckets[b] + c.buckets[b]]));
-  return { raw: main, compactionRaw: compaction, buckets, mapping: m.mapping, compactionMapping: c.mapping, unmapped: { ...m.unmapped, ...c.unmapped }, unobservedBuckets: m.unobservedBuckets };
+  // Unobserved = no key mapped to the bucket from either source (a compaction-only cacheRead is still observed).
+  const unobservedBuckets = Object.keys(buckets).filter((b) => m.keysPerBucket[b].length + c.keysPerBucket[b].length === 0);
+  return { raw: main, compactionRaw: compaction, buckets, mapping: m.mapping, compactionMapping: c.mapping, unmapped: { ...m.unmapped, ...c.unmapped }, unobservedBuckets };
 }
 
 export function checkCeilings(buckets, ceilings = TOKEN_CEILINGS) {

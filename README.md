@@ -9,16 +9,16 @@ Install it into a profile to try it; remove it with two commands.
 |---|---|
 | Package | `dsh-workbench-context` 0.1.0 (MIT) · ESM · Node ≥ 22 |
 | Tool | `workbench_context` — read-only, concurrency-safe, ~20 s timeout |
-| Host contract | VERIFIED on DSH 0.1.0-rc.7 and 0.3.0-rc.4 (£engines.dsh£ lists exactly these) — see [Compatibility](docs/compatibility.md) |
+| Host contract | VERIFIED on DSH 0.1.0-rc.7 and 0.3.0-rc.4 (`engines.dsh` lists exactly these) — see [Compatibility](docs/compatibility.md) |
 | Languages | TypeScript/JavaScript · Python · Go |
 | Verification | 26 unit/contract tests · offline benchmark gates 30/30 · 30/30 · 12/12 · 150/150 · isolated-home lifecycle 9/9 on both hosts · end-to-end 11/11 on both hosts (mock model, no spend) |
 
 ## Why
 
 The measured need: a developer changes a symbol and the model needs the definition, the affected callers, the
-relevant tests and a verification plan **within a strict context budget**. The legacy Workbench v5 navigation paths (£index£, £lsp£, £dependencies£) spent
+relevant tests and a verification plan **within a strict context budget**. The legacy Workbench v5 navigation paths (`index`, `lsp`, `dependencies`) spent
 their file budget in traversal order *before* any ranking, so under a small cap they returned distractors and lost
-the definition (its £select£ op already ranked first; this plugin generalises that order to the whole path). This plugin ranks first and budgets after. Same synthetic workspaces, same limits, oracle recorded by
+the definition (its `select` op already ranked first; this plugin generalises that order to the whole path). This plugin ranks first and budgets after. Same synthetic workspaces, same limits, oracle recorded by
 the generator — not by the selector (offline benchmark, 30 planted targets, deterministic):
 
 | Selector | recall of required files | distractors disclosed per query | files | bytes |
@@ -128,6 +128,12 @@ need is served: [docs/compatibility.md](docs/compatibility.md).
 Independent reimplementation. It recovers the verified core of the owner's Workbench v5 selector (rank first,
 budget after) as a pure module, fixes the legacy budget-order defect, and ships it as a normal DSH bundle with a
 fully declared output contract. It shares no code with the Workbench preset and does not modify it.
+
+## Trademark
+
+`dsh-workbench-context` is an independent, community plugin **compatible with DeepSeek Harness**; it is not
+affiliated with, endorsed by, or sponsored by DeepSeek. "DSH" is used as the upstream brand guidelines recommend
+for plugin names.
 
 ## License
 

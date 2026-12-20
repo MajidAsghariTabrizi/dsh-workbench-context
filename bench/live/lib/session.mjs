@@ -10,7 +10,9 @@
 //   llm/retry          data.{provider, failure:{code,message}}           (RATE_LIMIT, QUOTA, AUTH, SERVER observed)
 //   compaction/summary data.{provider, model, usage}                    (a real, separately routed model call)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { zstdDecompressSync } from 'node:zlib';
 import { join } from 'node:path';
+import { WORKBENCH_TOOL } from './config.mjs';
 import { addUsage } from './usage.mjs';
 
 export function parseEvents(text) {
@@ -47,7 +49,7 @@ export function parseSessionLog(text) {
       }
       case 'request/context': fallbackTurns.push({ turn: null, step: null, provider: d.provider ?? null, model: d.model ?? null }); break;
       case 'router/decision': if (d.actual) fallbackTurns.push({ turn: d.turn ?? null, step: d.step ?? null, provider: d.actual.provider ?? null, model: d.actual.model ?? null }); break;
-      case 'tool/call': s.toolCalls++; if (d.name === 'workbench_context') s.workbenchCalls++; break;
+      case 'tool/call': s.toolCalls++; if (d.name === WORKBENCH_TOOL) s.workbenchCalls++; break;
       case 'tool/result': for (const c of d.message?.content ?? []) if (c.type === 'tool-result' && c.isError) s.toolErrors++; break;
       case 'turn/end': {
         const r = d.reason ?? {};
@@ -76,11 +78,14 @@ export function parseSessionLog(text) {
   return s;
 }
 
-// <root>/**/session.jsonl — the overlay pins root per task-run, so there is normally exactly one.
+// <root>/**/session[.vN].jsonl[.zstd] — the overlay pins root per task-run, so there is normally exactly one.
+// Plain JSONL is expected (the overlay sets compression: none); a .zstd file is still read if a settings layer
+// ever overrides that row, so a compressed log can never silently become 'session_error'.
+export const SESSION_LOG_RE = /session(\.v\d+)?\.jsonl(\.zstd)?$/;
 export function findSessionLog(root) {
   if (!existsSync(root)) return null;
   const hits = readdirSync(root, { recursive: true })
-    .filter((n) => String(n).endsWith('session.jsonl'))
+    .filter((n) => SESSION_LOG_RE.test(String(n)))
     .map((n) => join(root, String(n)))
     .filter((p) => { try { return statSync(p).isFile(); } catch { return false; } });
   if (!hits.length) return null;
@@ -88,4 +93,9 @@ export function findSessionLog(root) {
   return hits[0];
 }
 
-export const readSessionLog = (path) => (path ? readFileSync(path, 'utf8') : '');
+export const readSessionLog = (path) => {
+  if (!path) return '';
+  const buf = readFileSync(path);
+  if (!String(path).endsWith('.zstd')) return buf.toString('utf8');
+  try { return zstdDecompressSync(buf).toString('utf8'); } catch { return ''; } // torn/corrupt frame: the caller reports session_error, never a crash
+};

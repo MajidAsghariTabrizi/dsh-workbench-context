@@ -11,13 +11,18 @@ export const LEDGER_DIR = join(LIVE_DIR, 'ledger');
 export const RESULTS_DIR = join(LIVE_DIR, 'results');
 
 // The REAL home: owner's model route and credentials are used in place, never copied.
-export const DSH_HOME = process.env.LIVE_DSH_HOME || 'C:\Users\ma.asghari\.dsh';
-export const DSH_BIN = process.env.LIVE_DSH_BIN || 'C:\Users\ma.asghari\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js';
-export const SUITE_ROOT = process.env.LIVE_SUITE_ROOT || 'D:\PycharmProjects\pythonProject\Benchmark\harness-evolve\bench30';
+export const DSH_HOME = process.env.LIVE_DSH_HOME || 'C:\\Users\\ma.asghari\\.dsh';
+export const DSH_BIN = process.env.LIVE_DSH_BIN || 'C:\\Users\\ma.asghari\\AppData\\Roaming\\npm\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js';
+export const SUITE_ROOT = process.env.LIVE_SUITE_ROOT || 'D:\\PycharmProjects\\pythonProject\\Benchmark\\harness-evolve\\bench30';
 export const SUITE_RUNNER = join(SUITE_ROOT, 'runner.py');
 export const SUITE_MANIFEST = join(SUITE_ROOT, 'manifest.json');
 export const SUITE_CWD = resolve(SUITE_ROOT, '..', '..'); // README: run from the Benchmark root
-export const WORKBENCH_TGZ = join(REPO, 'dist', 'dsh-workbench-0.1.0.tgz');
+// The plugin under test: name and tarball come from the repo's own package.json (renamed by the
+// owner to dsh-workbench-context); the bundle row id in --dump-config equals the package name.
+export const PKG = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8'));
+export const WORKBENCH_BUNDLE = PKG.name;
+export const WORKBENCH_TGZ = join(REPO, 'dist', `${PKG.name}-${PKG.version}.tgz`);
+export const WORKBENCH_TOOL = 'workbench_context'; // lib/tool.mjs TOOL_NAME
 
 export const ARMS = ['A', 'B'];
 export const BASE_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'];
@@ -41,8 +46,27 @@ export const QUOTA_SPACING_MS = 10 * 60_000;
 export const AUTHORIZED_DESIGN = { input: 5_600_000, cacheRead: 28_000_000, output: 2_000_000 };
 export const TOKEN_CEILINGS = { input: 7_000_000, cacheRead: 35_000_000, output: 2_500_000 };
 
-export const STATUSES = ['passed', 'failed', 'session_error', 'provider_quota', 'timeout', 'skipped'];
-export const EXIT = { OK: 0, ERROR: 1, BUDGET_EXHAUSTED: 3 };
+export const STATUSES = ['passed', 'failed', 'session_error', 'provider_quota', 'timeout', 'skipped', 'route_mismatch'];
+export const EXIT = { OK: 0, ERROR: 1, BUDGET_EXHAUSTED: 3, ROUTE_MISMATCH: 4 };
+
+// The default model a headless run uses comes from the owner's settings.yaml (agent-default-model), read live
+// by the agent-default-model service; a --patch row cannot override it. Only the provider and model ids are read.
+export function currentDefaultRoute(home = DSH_HOME) {
+  let text;
+  try { text = readFileSync(join(home, 'settings.yaml'), 'utf8'); } catch { return null; }
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^agent-default-model:\s*$/.test(l));
+  if (start < 0) return null;
+  const out = {};
+  for (let i = start + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\S/.test(l)) break;
+    const m = /^\s+(provider|model):\s*([^#\s]+)\s*$/.exec(l);
+    if (m) out[m[1]] = m[2];
+  }
+  return out.provider && out.model ? out : null;
+}
+export const routeId = (r) => (r ? `${r.provider}/${r.model}` : null);
 
 export const agentTimeoutMs = (task) => {
   const budget = README_DEFINES_AGENT_BUDGET ? Number(task.timeoutSeconds) * 1000 : AGENT_TIMEOUT_MS;
@@ -87,6 +111,6 @@ export function parseSelection(args, manifest) {
   const rounds = args.rounds ? [...new Set(args.rounds.split(',').map((s) => Number(s.trim())))].sort((a, b) => a - b) : [1, 2, 3];
   for (const r of rounds) if (!Number.isInteger(r) || r < 1 || r > 3) throw new Error(`round must be 1..3, got ${r}`);
   const maxRuns = args['max-runs'] === undefined ? Infinity : Number(args['max-runs']);
-  if (!Number.isInteger(maxRuns) || maxRuns < 1) throw new Error('--max-runs must be a positive integer');
+  if (maxRuns !== Infinity && (!Number.isInteger(maxRuns) || maxRuns < 1)) throw new Error('--max-runs must be a positive integer');
   return { tasks, rounds, maxRuns };
 }

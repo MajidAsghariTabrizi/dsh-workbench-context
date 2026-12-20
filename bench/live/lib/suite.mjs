@@ -3,7 +3,7 @@
 //   python -B runner.py grade <id> <trial>        -> {status: PASS|FAIL| ERROR, reason?}      exit 0 / 1 / 2
 // grade() already copies the submission to a temp workspace, strips the environment and runs the
 // grader as python -I -B — the README requires going through it for exactly that reason.
-import { GRADE_TIMEOUT_MS, MATERIALIZE_TIMEOUT_MS, SUITE_CWD, SUITE_RUNNER } from './config.mjs';
+import { GRADE_TIMEOUT_MS, MATERIALIZE_TIMEOUT_MS, SUITE_CWD, SUITE_RUNNER, TRIAL_RE } from './config.mjs';
 import { childEnv, runProcess } from './exec.mjs';
 
 async function suite(py, args, timeoutMs) {
@@ -17,6 +17,17 @@ export async function materialize(py, task, trial) {
   const r = await suite(py, ['materialize', task, trial], MATERIALIZE_TIMEOUT_MS);
   if (r.code !== 0 || !r.json?.worktree) throw new Error(`materialize ${task} ${trial} failed (exit ${r.code}): ${(r.stderr || r.stdout).trim().slice(-600)}`);
   return r.json;
+}
+
+// Trial dirs are never overwritten (runner.py copytree), so a re-run under the same run-id probes
+// for a free name: base, base-2, base-3 … Length stays within runner.py's 48-character limit.
+export async function materializeFresh(py, task, base) {
+  for (let n = 1; n <= 9; n++) {
+    const trial = n === 1 ? base : `${base}-${n}`;
+    if (!TRIAL_RE.test(trial)) throw new Error(`trial name too long: ${trial} — use a shorter --run-id`);
+    try { return { trial, mat: await materialize(py, task, trial) }; }
+    catch (e) { if (n === 9 || !/already exists|WinError 183/.test(e.message)) throw e; }
+  }
 }
 
 // Record the verdict exactly as the grader reports it. ERROR = ungraded (README), never a negative control.
