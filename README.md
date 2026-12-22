@@ -128,7 +128,7 @@ edit    shop/index.js  export { canOrder } from "./policy.js"
 
                     before                                after (rerouted)
 definition          shop/policy.js:1-3  function          archive/policy.js:1-3  function
-call site           app/checkout.js:2  (alias permitted)  app/checkout.js:2  (alias permitted)
+call site           app/checkout.js:4  (alias permitted)  app/checkout.js:4  (alias permitted)
 re-export           shop/index.js:1                       shop/index.js:1
 tests found         shop/policy.test.js                   none
 excluded same-name  archive/policy.js:1                   shop/policy.js:1
@@ -195,7 +195,7 @@ example  examples/subscriptions
 
 `subscriptions/policy.py:1` is the rule the anchor reaches; `app/access.py:5` is the call, again under the alias `permitted`; the package `__init__.py` is the re-export, reported as `importer` rather than `caller`; the archived decoy `archive/policy.py:1` and the unused `subscriptions/legacy.py:1` are disclosed as shadowed and not returned.
 
-`node scripts/demo.mjs --example subscriptions --compare` reroutes `from .policy import can_access` to `from .legacy import can_access` and shows the same flip on the same request: the definition moves to `subscriptions/legacy.py:1`, the call-site row does not move (`app/access.py:3` before and after), and the behavior check (`python -m tests.test_access` from `examples/subscriptions`) goes from exit 0 to exit 1. On a machine with no Python interpreter that behavior check is skipped with a printed notice and the selection assertions still run — CI prints which case applies.
+`node scripts/demo.mjs --example subscriptions --compare` reroutes `from .policy import can_access` to `from .legacy import can_access` and shows the same flip on the same request: the definition moves to `subscriptions/legacy.py:1`, the call-site row does not move (`app/access.py:5` before and after), and the behavior check (`python -m tests.test_access` from `examples/subscriptions`) goes from exit 0 to exit 1. On a machine with no Python interpreter that behavior check is skipped with a printed notice and the selection assertions still run — CI prints which case applies.
 
 `--root <dir>` runs an example from a **copy** — that is the only thing it is for (an edited copy, a scratch experiment). It is a demo flag, not a general CLI: the plugin itself accepts no path argument and only ever reads the workspace it is given.
 

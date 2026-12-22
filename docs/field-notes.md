@@ -3,7 +3,7 @@
 What `workbench_context` returned when asked a single question against six public source snapshots, what it
 missed, and why. Every number here was produced by the shipped selector at
 `05ca85752212a609032d765ddf8d3e958a5cf30f` on Node 24.23.0 with the offline probe in the launch campaign; the
-probe talks to `lib/indexer.mjs` and `lib/selector.mjs` through the example filesystem adapter from
+[probe](../scripts/field-probe.mjs) talks to `lib/indexer.mjs` and `lib/selector.mjs` through the example filesystem adapter from
 `scripts/demo.mjs` and never imports, installs or executes code from the inspected projects.
 
 **Nothing in this file is a claim about the inspected projects' quality or about a fix in them.** Four are the
@@ -57,14 +57,11 @@ Observed at `05ca857`: the definition alone, 1 file, 211 bytes, at **both** budg
 `partialReasons`. `partial: false` can tell you the list was not cut short. It cannot tell you the list contained
 everything that mattered.
 
-Cause, isolated with a four-file fixture (a NodeNext-style `./rank.js` import next to a `.ts` source): the
-resolver probed `specifier + extension`, so `./rank.js` only ever looked for `rank.js.ts`, `rank.js.js` and
-`rank.js/index.ts`. The same fixture with a **real** neighbouring `rank.js` file resolves normally and returns
-definition, caller and test — the failure depends on the specifier naming the emitted file, not on the language.
-
-Status: reproduced on `7fff`-era main `05ca857`; a two-line probe of the TypeScript twin of the written extension
-fixes the pinned case in a local branch. Until a public revision contains it, treat TypeScript projects that use
-`.js` specifiers as unsupported for caller discovery.
+The import in the TypeScript source names the emitted JavaScript file. A four-file fixture at
+`05ca857` confirms that the resolver checks literal paths and appends candidate extensions, but does
+not substitute `.ts` for `.js`. With a real neighboring `rank.js`, the caller and test appear.
+[PR #3](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/pull/3) tracks that case.
+The table records the historical baseline. Re-run the probe to check your own revision.
 
 ## Miss 2 — go-chi/chi, a same-package call
 
@@ -97,25 +94,44 @@ bytes: 68 rows, again 5 distinct findings, 7,901 bytes. **32 rows are not 32 cal
 
 Cause, isolated with a four-file fixture (a package `__init__` re-exporting several names from one module, and a
 module importing two of them): one evidence row is emitted per import edge, so the same finding repeats once per
-edge and each repeat spends the same excerpt bytes again. A local branch that keeps the first row per
-`[kind, path, reason]` turns this case into 5 rows, 927 bytes, `partial: false`, with the other five probe cases
-unchanged.
+edge and each repeat spends the same excerpt bytes again. In the isolated run of
+[PR #4 at 8c1713b](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/commit/8c1713b84783e54adffaa8f56344ebfb444af508),
+that case returns 5 rows and 927 bytes with `partial: false`. These counts describe the Flask query only.
 
 ## How to reproduce
 
-```sh
-git clone https://github.com/MajidAsghariTabrizi/dsh-workbench-context.git
-cd dsh-workbench-context
-git checkout 05ca85752212a609032d765ddf8d3e958a5cf30f
-node --version          # v24.23.0 was used here; the demo itself needs Node 22+
-```
-
-Then check the source lines the selector is expected to find before looking at its output:
+From a checkout containing this document and `scripts/field-probe.mjs`, run the following in a fresh
+working directory. Use a clean checkout with LF line endings for byte comparisons. The commands
+download six public repositories and a separate copy of the historical selector. Review the
+selector and probe first. The six target repositories are read as source text only.
 
 ```sh
-git -C <snapshot> grep -n rankAll -- src            # bandpass: src/rank.ts:87 and src/compile.ts:55
-git -C <snapshot> grep -n NewRouteContext -- .      # chi: context.go:33 and mux.go:55
+# Start at the checkout containing the probe. Use a fresh temporary directory.
+PROBE="$PWD/scripts/field-probe.mjs"
+cd "$(mktemp -d)" || exit 1
+git clone --no-checkout https://github.com/MajidAsghariTabrizi/dsh-workbench-context.git baseline
+git -C baseline checkout --detach 05ca85752212a609032d765ddf8d3e958a5cf30f
+mkdir snapshots
+git clone --no-checkout https://github.com/MajidAsghariTabrizi/free-best-router.git snapshots/free-best-router
+git -C snapshots/free-best-router checkout --detach 7c972197a81a5c2c353e2adb753000a2488e496f
+git clone --no-checkout https://github.com/MajidAsghariTabrizi/universal-engineering-agent.git snapshots/universal-engineering-agent
+git -C snapshots/universal-engineering-agent checkout --detach d5b3b6bcdff9f2d3220e3caa0f642feb294d94c9
+git clone --no-checkout https://github.com/MajidAsghariTabrizi/credence.git snapshots/credence
+git -C snapshots/credence checkout --detach 199aa7b751f2437ee275457a54358a0097d4c384
+git clone --no-checkout https://github.com/MajidAsghariTabrizi/bandpass.git snapshots/bandpass
+git -C snapshots/bandpass checkout --detach 5171ee2e81bc7b875a93312b2b4d3e67d0012464
+git clone --no-checkout https://github.com/pallets/flask.git snapshots/flask
+git -C snapshots/flask checkout --detach 7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1
+git clone --no-checkout https://github.com/go-chi/chi.git snapshots/chi
+git -C snapshots/chi checkout --detach 71307f9b7e4e9527638bc951c42b782cd1560331
+git -C snapshots/bandpass grep -n rankAll -- src/compile.ts
+git -C snapshots/chi grep -n NewRouteContext -- mux.go
+node "$PROBE" ./baseline ./snapshots > baseline.jsonl
 ```
+
+Expect 12 JSON lines, one for each project and budget. To compare a later trusted selector, repeat the
+last command with its checkout path in place of `./baseline` and a separate output filename.
+The probe imports modules from the selector path. Use only a reviewed plugin checkout in that slot.
 
 Scope of the measurement: six projects, one question each, two budgets, one machine, one Node major. Excerpt bytes
 are returned-evidence bytes. No claim is made about model token savings, adoption, or superiority over an editor

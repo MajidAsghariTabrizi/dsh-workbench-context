@@ -5,7 +5,7 @@ import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXAMPLE_ROOT, MANUAL_TEST_COMMAND, PY_EXAMPLE_ROOT, makeExampleFs, renderDemo, runDemo, verifyDemo, verifyCompare } from '../scripts/demo.mjs';
+import { EXAMPLE_ROOT, MANUAL_TEST_COMMAND, PY_EXAMPLE_ROOT, makeExampleFs, renderCompare, renderDemo, runDemo, verifyDemo, verifyCompare } from '../scripts/demo.mjs';
 
 const REPO = resolve(fileURLToPath(import.meta.url), '..', '..');
 const DEMO = join(REPO, 'scripts', 'demo.mjs');
@@ -116,6 +116,8 @@ test('demo: --compare reroutes one import, keeps the call site, and flips the be
   assert.equal(j.ok, true, JSON.stringify(j.failures));
   assert.equal(j.result.before.definition.path, 'shop/policy.js');
   assert.equal(j.result.after.definition.path, 'archive/policy.js');
+  const callRow = renderCompare(j.result).split('\n').find(line => line.startsWith('call site'));
+  assert.equal(callRow.split('app/checkout.js:4').length - 1, 2, callRow);
   const caller = (r) => r.evidence.find((e) => e.kind === 'caller');
   assert.equal(caller(j.result.before).alias, 'permitted');
   assert.equal(caller(j.result.after).alias, 'permitted');
@@ -172,6 +174,8 @@ test('demo: the Python example --compare reroutes the package import and flips b
   const j = JSON.parse(run.stdout);
   assert.equal(j.ok, true, JSON.stringify(j.failures));
   assert.equal(j.result.after.definition.path, 'subscriptions/legacy.py');
+  const callRow = renderCompare(j.result).split('\n').find(line => line.startsWith('call site'));
+  assert.equal(callRow.split('app/access.py:5').length - 1, 2, callRow);
   assert.deepEqual(j.result.after.shadowed.map((s) => s.path).sort(), ['archive/policy.py', 'subscriptions/policy.py']);
   if (!j.result.behavior.before.skipped) {
     assert.equal(j.result.behavior.before.exit, 0);
