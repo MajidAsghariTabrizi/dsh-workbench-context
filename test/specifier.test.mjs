@@ -40,3 +40,17 @@ test('REGRESSION: a real neighbouring .js file still wins over an unwritten .ts 
   assert.ok(!got.includes('src/rank.ts'), 'the un-written .ts twin is not preferred: ' + JSON.stringify(got));
   assert.deepEqual(r.shadowed.map((s) => s.path), ['src/rank.ts'], 'the .ts twin is disclosed as a same-name declaration');
 });
+
+test('emitted extensions: .js cannot stand for .mts or .cts, but .mjs and .cjs can', async () => {
+  for (const [source, emitted] of [['.mts', '.mjs'], ['.cts', '.cjs']]) {
+    const make = async (ext) => buildIndex(memFs({
+      'src/caller.ts': `import { rankAll } from './rank${ext}';\nrankAll();\n`,
+      ['src/rank' + source]: 'export function rankAll() {}\n',
+    }), '', {}, { anchor: 'src/caller.ts' });
+    const negative = await make('.js');
+    assert.ok(negative.unresolved.some(u => u.from === 'src/caller.ts'), '.js must not resolve to ' + source);
+    const positive = await make(emitted);
+    const res = selectContext(positive, { anchor: 'src/caller.ts', symbol: 'rankAll' });
+    assert.ok(res.evidence.some(e => e.path === 'src/caller.ts' && e.kind === 'caller'), emitted + ' should resolve to ' + source);
+  }
+});
