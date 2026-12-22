@@ -5,16 +5,33 @@
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](package.json)
 ![Model calls](https://img.shields.io/badge/model%20calls-0-informational)
 
-**Give a coding agent the definition, the callers and the tests behind a symbol — inside a file budget.**
+**Which four files would you give a coding agent before it changes checkout?**
 
-An independent, opt-in plugin for [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) that answers one question well: *what do I need to read before I change this?* It is static analysis with receipts: reachability through imports, re-exports and aliases; same-name declarations disclosed instead of confused; every file it returned counted against your budget. No model call, no network, no shell command, nothing written to your workspace.
+DSH Workbench Context is an independent plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Its read-only `workbench_context` tool traces a symbol through imports, aliases and re-exports, then fits the definition, callers and related tests into a file and byte budget. No model calls or network access in the selector.
 
-[30-second demo](#30-second-demo) · [How it works](#how-it-works) · [Install](docs/install.md) · [Limits](docs/compatibility.md) · [Benchmark](docs/benchmark.md) · [Security](SECURITY.md)
+### A one-line puzzle you can solve on GitHub
 
-## Which files should your coding agent read before changing a function?
+In this example, [checkout calls `permitted(cart)`](examples/checkout/app/checkout.js#L4). Two files define `canOrder`. A cart holds one book and payment is pending. Someone changes one line in [the re-export](examples/checkout/shop/index.js#L1).
 
-Two functions are named `canOrder`. Checkout calls one as `permitted`. Change a single re-export and an unpaid
-cart gets through in the included demo. Trace it with a four-file budget:
+```diff
+-export { canOrder } from "./policy.js"
++export { canOrder } from "../archive/policy.js"
+```
+
+**Does the cart get through?** [Check the first rule](examples/checkout/shop/policy.js#L2) · [Check the second](examples/checkout/archive/policy.js#L2)
+
+<details>
+<summary>Reveal the answer and see the actual comparison</summary>
+
+**Yes.** The archived rule only checks for an item. The call stays on line 4, while the [unpaid-cart test](examples/checkout/test/checkout.test.js#L9-L11) starts failing. The comparison succeeds because it detects exactly that change.
+
+![Offline demo showing the definition move from shop to archive while the caller remains at line 4. One unpaid-cart check fails.](assets/checkout-compare.png)
+
+The selector finds source evidence. The demo script runs the behavior checks separately in a temporary copy.
+
+</details>
+
+Try it locally with **Node.js 22+**. After cloning, the example runs offline without DSH, a model key or a dependency install.
 
 ```sh
 git clone https://github.com/MajidAsghariTabrizi/dsh-workbench-context.git
@@ -22,11 +39,9 @@ cd dsh-workbench-context
 node scripts/demo.mjs --compare
 ```
 
-The baseline passes three checks. The rerouted copy fails the unpaid-cart check. The comparison itself should pass.
-Independent MIT plugin for DeepSeek Harness · the offline demo needs Node.js 22+ and no install step.
+If this helped you trace a change, **star the repo** to find it again. Did it miss a caller? [Send a tiny public example](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/issues/new?template=bug_report.yml).
 
-**If it helped you follow the call, star the repo so you can find it again.** Found a missed caller? Share a minimal
-public example with the expected line — [CONTRIBUTING.md](CONTRIBUTING.md).
+[Install in DSH](docs/install.md) · [30-second demo](#30-second-demo) · [How it works](#how-it-works) · [Limits](docs/compatibility.md) · [Benchmark](docs/benchmark.md) · [Security](SECURITY.md)
 
 ## The part text search gets wrong
 
