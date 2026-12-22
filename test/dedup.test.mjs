@@ -34,3 +34,20 @@ test('REGRESSION: duplicates no longer spend the byte budget before real evidenc
   assert.ok(tight.evidence.length >= 3, 'definition plus callers fit inside 900 bytes: ' + JSON.stringify(tight.evidence.map((e) => e.path)));
   assert.equal(tight.usage.bytes <= 900, true);
 });
+
+test('dedup preserves separate semantic reference lines in one file and drops an exact repeat', async () => {
+  const index = await buildIndex(memFs({
+    'rank.ts': 'export function run() {}\n',
+    'caller.ts': '// two references\nrun();\n\n\n\n\n\nrun();\n',
+  }), '', {}, { anchor: 'caller.ts' });
+  const result = selectContext(index, { anchor: 'caller.ts', symbol: 'run' }, { semantic: {
+    run: {
+      definition: { path: 'rank.ts', line: 1 },
+      references: [2, 8, 2].map(line => ({ path: 'caller.ts', line })),
+    },
+  } });
+  assert.equal(result.ok, true);
+  const hits = result.evidence.filter(e => e.path === 'caller.ts' && e.provenance === 'lsp');
+  assert.deepEqual(hits.map(e => e.ranges[0].startLine), [2, 8]);
+  assert.equal(result.partial, false);
+});
