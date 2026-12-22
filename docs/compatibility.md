@@ -29,6 +29,8 @@ Labels: **ported** = provided by this plugin; **optional** = provided when the h
 | 0.1.0-rc.7 (global install on the development machine) | VERIFIED | VERIFIED (isolated home) | VERIFIED (mock LLM, no spend) | `ctx.workingDirectory` is absent; the session header cwd is used |
 | 0.3.0-rc.4 (npm latest at the time of writing) | VERIFIED | VERIFIED (isolated home, pnpm-installed copy) | VERIFIED (mock LLM, no spend) | enforces `engines.dsh` from the manifest without importing the plugin; adds `ctx.workingDirectory.ensure`, which the adapter tries first |
 
+Re-checked on 2026-12-22 with @deepseek-ai/dsh 0.1.0-rc.7 in a fresh isolated `DSH_HOME`: pack, `dsh plugin add`, bundle registration, `--dump-config` (plugin row and config present), remove and reinstall all passed, and the real home and global npm root were unchanged; the CLI boot itself stopped in the host with `user patch-layer watching requires the Cordis HMR service`, identically on a plugin-free profile, so no agent turn was exercised in that run. The table above records the original lifecycle and mock end-to-end evidence; the host boot step depends on the profile's HMR service and was not re-verified here.
+
 The plugin reads optional services with `ctx.get()` only, so a missing `lsp` or `workingDirectory` service
 is a documented fallback, never a crash. `engines.dsh` in `package.json` lists only versions that were actually
 exercised by the lifecycle and end-to-end tests.
@@ -39,7 +41,7 @@ exercised by the lifecycle and end-to-end tests.
 |---|---|---|---|---|
 | TypeScript / JavaScript (`.ts .tsx .mts .cts .js .jsx .mjs .cjs`) | functions, classes, methods, variables, interfaces, types, enums | named, default, namespace, aliased, re-export barrels, dynamic `import()` / `require()` | test/spec files and `__tests__` | bare specifiers resolve through workspace `package.json` (`main`/`module`/`exports`) |
 | Python (`.py .pyi`) | `def`, `class`, module constants | `from x import a as b`, `import x as y` | `test_*.py`, `*_test.py`, `tests/` | `a.b.c` module paths resolve from the workspace root and the anchor's package root |
-| Go (`.go`) | `func`, methods, `type`, `const`/`var` | single and block imports with aliases, module paths via `go.mod` | `*_test.go` in the same package | static only; no `go list` |
+| Go (`.go`) | `func`, methods, `type`, `const`/`var` | single and block imports with aliases, module paths via `go.mod`; same-package callers by reference in the definition's directory | `*_test.go` in the same package | static only; no `go list`; a caller that reaches the symbol through an interface or a function value is invisible |
 
 Static analysis here is pattern based (regular expressions over lines with bounded block detection), not a
 parser or a type checker. It is designed to be right about *where* things are and *who imports whom*, and to say

@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+First public version. Everything below under "Unreleased" before this entry is part of 0.1.0.
+
+### Fixed in 0.1.0 (found by the six-repository field probe, see docs/field-notes.md)
+- A TypeScript relative import that spells the emitted `.js` name (`from './rank.js'`) while the source file is
+  `.ts` resolved to nothing, so every edge from the importing file was reported unresolved and its callers were
+  missed (bandpass `src/compile.ts:55`). The resolver now probes the TypeScript twin of the written extension
+  (`.js` -> `.ts`/`.tsx`, `.jsx` -> `.tsx`, `.mjs` -> `.mts`, `.cjs` -> `.cts`) after the literal file was
+  tried, so a real neighbouring `.js` file still wins.
+- One finding was emitted once per import edge, so a package barrel that re-exports a symbol from several modules
+  produced the same `[kind, path, reason]` row repeatedly and each repeat spent the same excerpt bytes
+  (pallets/flask: 32 rows for 5 distinct findings). Items are now de-duplicated after ranking on kind, path,
+  provenance, reason, ranges, alias and via, so distinct semantic references in one file are preserved.
+- Same-package Go callers have no import edge and were never candidates (go-chi/chi `mux.go:55`); a Go package
+  import also turned every package test into "test file imports the defining module". Same-package non-test callers
+  are now found by reference in the definition's directory, the test fallback requires an edge that names the symbol,
+  block imports carry their real line numbers, and an item that cannot produce an excerpt is counted in
+  `omitted.emptyExcerpt` with an `empty-excerpt` partial reason instead of vanishing. The directory of a root-level
+  file was computed incorrectly, which hid root-level same-package tests.
+- Both comparison demos printed the excerpt start instead of the call: the table now shows `app/checkout.js:4` and
+  `app/access.py:5`, and two CLI assertions keep it that way. `scripts/field-probe.mjs` runs the six pinned
+  public-repository cases.
+
 ### Added
 - Runnable example in `examples/checkout` and a standalone demo (`node scripts/demo.mjs`) that runs the shipped
   selector on it, asserts the expected answer independently of the selector's scores and fails when the answer changes.

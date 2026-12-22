@@ -23,6 +23,8 @@ not model input.
 | pallets/flask @ `7fff56f` | `src/flask/cli.py` · `get_load_dotenv` | 4 files, 3,977 B, `partial` (byte-limit:36), 32 rows | 4 files, 7,901 B, 68 rows | hit; 32 rows carried only 5 distinct findings |
 | go-chi/chi @ `71307f9` | `mux.go` · `NewRouteContext` | 2 files, 279 B, `partial` with no reason | 2 files, 279 B, `partial` with no reason | **miss**: the same-package call at `mux.go:55` |
 
+**Re-measured on v0.1.0 (2026-12-22, same probe, same snapshots):** bandpass returns 4 files / 596 B with the caller at `src/compile.ts:55`; pallets/flask returns 5 rows / 927 B with `partial: false`; go-chi/chi returns 4 files / 588 B at 4/4,000 with `mux.go:55` and `mux_test.go`, and 5 files / 710 B complete at 8/8,000. The other three cases are byte-identical. The table above stays as the historical record at `05ca857`.
+
 ## Positive case — free-best-router
 
 Question: *what breaks if I change how the router reads a session ID?* The rule is
@@ -60,8 +62,10 @@ everything that mattered.
 The import in the TypeScript source names the emitted JavaScript file. A four-file fixture at
 `05ca857` confirms that the resolver checks literal paths and appends candidate extensions, but does
 not substitute `.ts` for `.js`. With a real neighboring `rank.js`, the caller and test appear.
-[PR #3](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/pull/3) tracks that case.
-The table records the historical baseline. Re-run the probe to check your own revision.
+[PR #3](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/pull/3) fixed it: the resolver now probes the
+TypeScript twin of the written extension after the literal file was tried. On v0.1.0 the pinned case returns 4 files,
+596 B — definition, caller at `src/compile.ts:55`, test and the re-export barrel. The table records the historical
+baseline at `05ca857`. Re-run the probe to check your own revision.
 
 ## Miss 2 — go-chi/chi, a same-package call
 
@@ -76,8 +80,11 @@ budgets, with `partial: true` and **no** `partialReasons`. The selector builds c
 and same-package *test* files; a same-package non-test caller has no edge, so it is never a candidate. The
 `partial` flag here comes from 14 ranked items of which 12 were dropped without incrementing any `omitted`
 counter (Go import edges carry `line: 0`, so their excerpt range is empty) — a reporting bug independent of the
-miss. This is the honest limitation: for Go, treat the answer as a starting point inside one package and grep the
-directory.
+miss. [PR #5](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/pull/5) fixed all three: on v0.1.0 the
+pinned case returns 4 files / 588 B at 4/4,000 with `mux.go:55` (`same-package call at line 55`) and `mux_test.go`,
+5 files / 710 B complete at 8/8,000, and a dropped item is now counted as `empty-excerpt`. Remaining Go limits: a
+caller in another package that reaches the symbol through an interface or a function value is still invisible to
+static analysis; treat the answer as a starting point and run the tests.
 
 ## Finding 3 — pallets/flask, duplicate evidence rows
 
@@ -96,7 +103,9 @@ Cause, isolated with a four-file fixture (a package `__init__` re-exporting seve
 module importing two of them): one evidence row is emitted per import edge, so the same finding repeats once per
 edge and each repeat spends the same excerpt bytes again. In the isolated run of
 [PR #4 at 8c1713b](https://github.com/MajidAsghariTabrizi/dsh-workbench-context/commit/8c1713b84783e54adffaa8f56344ebfb444af508),
-that case returns 5 rows and 927 bytes with `partial: false`. These counts describe the Flask query only.
+that case returns 5 rows and 927 bytes with `partial: false`. PR #4 is merged in v0.1.0 with a stronger key
+(kind, path, provenance, reason, ranges, alias, via) so distinct semantic references in one file survive. These
+counts describe the Flask query only.
 
 ## How to reproduce
 
