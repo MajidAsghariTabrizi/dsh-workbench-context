@@ -301,6 +301,10 @@ async function runCompare(example, { root }) {
   return { example: example.name, root, anchor: example.query.anchor, symbol: example.query.symbol, limits: before.limits, reroute: { file: example.reroute.file, shown: example.reroute.shown }, before, after, behavior };
 }
 
+// The call line is read from the reason text ("uses it at line N"), which is the line the
+// selector chose as the real use - not the first line of the returned excerpt.
+const callLine = (e) => { const m = e && /uses it at line (\d+)$/.exec(e.reason); return m ? Number(m[1]) : null; };
+
 // Assertions for the before/after pair. `spec` holds the expectations written from the
 // example's source: the call site must not move while the definition must.
 export function verifyCompare(result, spec) {
@@ -317,9 +321,6 @@ export function verifyCompare(result, spec) {
   const cb = callerOf(before), ca = callerOf(after);
   expect(!!cb && !!ca && cb.path === spec.caller && ca.path === spec.caller, 'the caller file must be ' + spec.caller + ' on both sides');
   expect(!!cb && !!ca && cb.alias === 'permitted' && ca.alias === 'permitted', 'the caller must still be reported under the alias permitted');
-  // The call line is read from the reason text ("uses it at line N"), which is the line the
-  // selector chose as the real use - not the first line of the returned excerpt.
-  const callLine = (e) => { const m = e && /uses it at line (\d+)$/.exec(e.reason); return m ? Number(m[1]) : null; };
   expect(callLine(cb) === spec.callLine && callLine(ca) === spec.callLine, 'the call site must stay on line ' + spec.callLine + ' on both sides (before ' + callLine(cb) + ', after ' + callLine(ca) + ')');
   // Symmetric invariant: each side's definition disappears from evidence on the other side
   // and is disclosed under shadowed instead - the selector notices, the call site does not move.
@@ -404,7 +405,7 @@ export function renderCompare(result) {
   const b = result.before; const a = result.after;
   const lines = [];
   const defCell = (r) => (r.definition ? r.definition.path + ':' + r.definition.startLine + '-' + r.definition.endLine + '  ' + r.definition.kind : 'none');
-  const callerCell = (r) => { const c = r.evidence.find((e) => e.kind === 'caller'); return c ? c.path + ':' + c.ranges[0].startLine + '  (alias ' + c.alias + ')' : 'none'; };
+  const callerCell = (r) => { const c = r.evidence.find((e) => e.kind === 'caller'); return c ? c.path + ':' + (callLine(c) ?? '?') + '  (alias ' + c.alias + ')' : 'none'; };
   const importerCell = (r) => { const i = r.evidence.find((e) => e.kind === 'importer'); return i ? i.path + ':' + i.ranges[0].startLine : 'none'; };
   const decoyCell = (r) => (r.shadowed.length ? r.shadowed.map((s) => s.path + ':' + s.line).join(', ') : 'none');
   lines.push('workbench_context  before/after reroute  symbol ' + result.symbol + '  anchor ' + result.anchor);

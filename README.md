@@ -11,6 +11,23 @@ An independent, opt-in plugin for [DeepSeek Harness](https://github.com/deepseek
 
 [30-second demo](#30-second-demo) · [How it works](#how-it-works) · [Install](docs/install.md) · [Limits](docs/compatibility.md) · [Benchmark](docs/benchmark.md) · [Security](SECURITY.md)
 
+## Which files should your coding agent read before changing a function?
+
+Two functions are named `canOrder`. Checkout calls one as `permitted`. Change a single re-export and an unpaid
+cart gets through in the included demo. Trace it with a four-file budget:
+
+```sh
+git clone https://github.com/MajidAsghariTabrizi/dsh-workbench-context.git
+cd dsh-workbench-context
+node scripts/demo.mjs --compare
+```
+
+The baseline passes three checks. The rerouted copy fails the unpaid-cart check. The comparison itself should pass.
+Independent MIT plugin for DeepSeek Harness · the offline demo needs Node.js 22+ and no install step.
+
+**If it helped you follow the call, star the repo so you can find it again.** Found a missed caller? Share a minimal
+public example with the expected line — [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## The part text search gets wrong
 
 Run a text search for `canOrder` — the rule that decides whether checkout accepts a payment — and you get every line that spells the name: the live rule, a same-name rule in `archive/` that nothing imports, and an old comment, all with equal weight. The search stops at the import line, so the call that actually decides the outcome, spelled `permitted` on line 4 of `app/checkout.js`, is not in the result at all.
@@ -111,7 +128,7 @@ edit    shop/index.js  export { canOrder } from "./policy.js"
 
                     before                                after (rerouted)
 definition          shop/policy.js:1-3  function          archive/policy.js:1-3  function
-call site           app/checkout.js:2  (alias permitted)  app/checkout.js:2  (alias permitted)
+call site           app/checkout.js:4  (alias permitted)  app/checkout.js:4  (alias permitted)
 re-export           shop/index.js:1                       shop/index.js:1
 tests found         shop/policy.test.js                   none
 excluded same-name  archive/policy.js:1                   shop/policy.js:1
@@ -178,7 +195,7 @@ example  examples/subscriptions
 
 `subscriptions/policy.py:1` is the rule the anchor reaches; `app/access.py:5` is the call, again under the alias `permitted`; the package `__init__.py` is the re-export, reported as `importer` rather than `caller`; the archived decoy `archive/policy.py:1` and the unused `subscriptions/legacy.py:1` are disclosed as shadowed and not returned.
 
-`node scripts/demo.mjs --example subscriptions --compare` reroutes `from .policy import can_access` to `from .legacy import can_access` and shows the same flip on the same request: the definition moves to `subscriptions/legacy.py:1`, the call-site row does not move (`app/access.py:3` before and after), and the behavior check (`python -m tests.test_access` from `examples/subscriptions`) goes from exit 0 to exit 1. On a machine with no Python interpreter that behavior check is skipped with a printed notice and the selection assertions still run — CI prints which case applies.
+`node scripts/demo.mjs --example subscriptions --compare` reroutes `from .policy import can_access` to `from .legacy import can_access` and shows the same flip on the same request: the definition moves to `subscriptions/legacy.py:1`, the call-site row does not move (`app/access.py:5` before and after), and the behavior check (`python -m tests.test_access` from `examples/subscriptions`) goes from exit 0 to exit 1. On a machine with no Python interpreter that behavior check is skipped with a printed notice and the selection assertions still run — CI prints which case applies.
 
 `--root <dir>` runs an example from a **copy** — that is the only thing it is for (an edited copy, a scratch experiment). It is a demo flag, not a general CLI: the plugin itself accepts no path argument and only ever reads the workspace it is given.
 
@@ -279,6 +296,6 @@ npm test                   # unit, contract, packaging, README transcripts, both
 node bench/offline.mjs     # deterministic offline benchmark; read-only unless --write
 ```
 
-A missed caller is the most useful report: share the minimal import shape, the definition you expected and the result you got, with credentials and private code removed. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). The change history is in [CHANGELOG.md](CHANGELOG.md); the live-trial protocol that has **not** been run is in [bench/live/PROTOCOL.md](bench/live/PROTOCOL.md).
+A missed caller is the most useful report: share the minimal import shape, the definition you expected and the result you got, with credentials and private code removed. [docs/field-notes.md](docs/field-notes.md) records what the selector found and what it missed on real public repositories, with pinned revisions and budgets. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). The change history is in [CHANGELOG.md](CHANGELOG.md); the live-trial protocol that has **not** been run is in [bench/live/PROTOCOL.md](bench/live/PROTOCOL.md).
 
 [License](LICENSE) · Independent community project. DeepSeek does not maintain or endorse this plugin.
